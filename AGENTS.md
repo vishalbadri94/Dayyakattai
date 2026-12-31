@@ -13,6 +13,6 @@ Read `docs/game_brief.md` for rules and `docs/game_delivery.md` for priorities a
 - Use `scripts/check_game.ps1` for the selected regression suite. `-BuildWeb` adds a release build; `-Browser` exercises invitations against the locally served release. Browser checks require a current build and the preview server.
 - Track open defects and tasks in `docs/issues.md` and log every milestone commit/push/PR in `docs/push_log.md`. Commit and push changes on descriptive feature branches as Pull Requests against `main` (avoid pushing directly to `main`) so changes stay tracked and reviewable.
 - Follow `.agents/rules/deepseek-routing.md`: delegate simpler non-UI tasks to DeepSeek (`deepseek-flash`) via `scripts/deepseek_task_runner.py --once`; handle complex tasks, UI/graphics, verification, and reviews on the Antigravity Orchestrator using powerful models (Gemini Neon, Claude Opus, etc., monitoring quota limits regularly).
-- Preserve unrelated working-tree changes. Review as one agent unless the user authorizes delegation.
+- Preserve unrelated working-tree changes. Use the independent `pr-reviewer` subagent (`.agents/plugins/pr-reviewer/`) to audit PR diffs, run `scripts/check_game.ps1`, inspect changed captures, and post a review verdict before merging PRs into `main`.
 
 These are lightweight project practices, not an installation of Claude Code Game Studios. Do not introduce its permission hooks, command names, or agent hierarchy implicitly.
