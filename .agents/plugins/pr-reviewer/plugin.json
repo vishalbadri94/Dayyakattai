@@ -1,0 +1,11 @@
+{
+  "name": "pr-reviewer",
+  "displayName": "PR Reviewer Agent",
+  "version": "1.0.0",
+  "description": "Independent Pull Request reviewer for Daayakattai that reviews PRs, runs the full regression test suite, applies and pushes fixes to the PR branch when needed, approves on GitHub, presents a full pre-merge verification summary to the user, and merges only after user confirmation.",
+  "suggestedPrompts": [
+    "Review and test the latest open PR, fix any issues on the branch, and prepare the pre-merge summary",
+    "Run the independent PR review lifecycle on PR #2 and wait for my confirmation before merging",
+    "Audit this PR against AGENTS.md and grandparent-accessibility rules, then approve when green"
+  ]
+}
