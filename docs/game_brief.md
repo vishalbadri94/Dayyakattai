@@ -9,7 +9,7 @@ An organiser prepares a game and shares a personal link by any messaging app or 
 - All players move in the same fixed outer-path direction.
 - Finishing requires the exact value. Highlight only moves legal for the selected banked value.
 - When rolling is complete and the entire bank has no legal move, explain briefly and progress automatically. Do not discard playable values or interrupt bonus rolls.
-- Setup offers 4 or 6 pieces. Current allocation is per player. A shared total per team needs a product decision before changing the engine.
+- Setup offers 2, 3, 4, 6, 8, 9, 10, or 12 players with team-up options (2/3 individual; 4 solo or 2x2; 6 3x2 or 2x3; 8 4x2 or 2x4; 9 3x3; 10 2x5; 12 4x3 or 3x4) and 4 or 6 coins per team as a shared team pool where teammates take turns rolling in clockwise interleaved order, share Vettu unlock, and can move any legal coin in their team pool.
 
 ## Quality targets
 Clear Tamil/English guidance, large readable controls, stable turn highlights beyond colour alone, a board that uses available space, and brass sticks with convincing motion and contact sounds. Evaluate the actual rendered screens and physical-device feel, not only source code.

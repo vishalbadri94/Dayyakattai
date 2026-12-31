@@ -53,22 +53,8 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
   }
 
   String _getGameModeLabel(GameMode mode) {
-    switch (mode) {
-      case GameMode.twoPlayer:
-        return '2 Player';
-      case GameMode.threePlayer:
-        return '3 Player';
-      case GameMode.fourPlayer:
-        return '4 Player';
-      case GameMode.fourPlayerTeams:
-        return '4 Player Teams';
-      case GameMode.sixPlayerTeams:
-        return '6 Player Teams';
-      case GameMode.eightPlayerTeams:
-        return '8 Player Teams';
-      case GameMode.twelvePlayerTeams:
-        return '12 Player Teams';
-    }
+    if (!mode.isTeamMode) return '${mode.playerCount} Player';
+    return '${mode.playerCount} Player (${mode.formationLabel})';
   }
 
   bool _validateRoomCode(String code) {

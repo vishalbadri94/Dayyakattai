@@ -238,9 +238,9 @@ class NpcPlayerService {
     final targetCoord = mover.fullPath[move.targetIndex];
     if (Board.isMalai(targetCoord)) return false;
 
-    for (final other in game.players) {
-      if (other.teamId == mover.teamId) continue;
-      for (final piece in other.pieces) {
+    for (final otherTeam in game.teams) {
+      if (otherTeam.teamId == mover.teamId) continue;
+      for (final piece in otherTeam.pieces) {
         if (piece.state != PieceState.home &&
             piece.state != PieceState.finished &&
             piece.coordinate == targetCoord) {
@@ -258,10 +258,12 @@ class NpcPlayerService {
     Move move,
     BoardCoordinate targetCoord,
   ) {
-    for (final ally in game.players) {
-      if (ally.teamId != mover.teamId) continue;
-      for (final piece in ally.pieces) {
-        if (ally.id == mover.id && piece.id == move.pieceId) continue;
+    for (final allyTeam in game.teams) {
+      if (allyTeam.teamId != mover.teamId) continue;
+      for (final piece in allyTeam.pieces) {
+        if (allyTeam.teamId == mover.teamId && piece.id == move.pieceId) {
+          continue;
+        }
         if (piece.state != PieceState.home &&
             piece.state != PieceState.finished &&
             piece.coordinate == targetCoord) {
@@ -283,9 +285,9 @@ class NpcPlayerService {
     if (targetIdx == null) return 0; // Not on the shared outer track.
 
     int threats = 0;
-    for (final enemy in game.players) {
-      if (enemy.teamId == mover.teamId) continue;
-      for (final piece in enemy.pieces) {
+    for (final enemyTeam in game.teams) {
+      if (enemyTeam.teamId == mover.teamId) continue;
+      for (final piece in enemyTeam.pieces) {
         if (piece.state != PieceState.outer) continue;
         final coord = piece.coordinate;
         if (coord == null) continue;

@@ -4,25 +4,25 @@ import 'package:daayakattai_app/daayakattai_engine.dart';
 import 'package:daayakattai_app/services/npc_player_service.dart';
 
 void main() {
-  test('Team victory is not awarded to the first individual finisher', () {
-    final game=DaayakattaiGame(mode:GameMode.fourPlayerTeams);
-    for(final id in [0,1]) {
-      for(var piece=0;piece<4;piece++) {
-        game.debugSetupPiece(id,piece,PieceState.finished);
-      }
+  test('Team victory ends immediately when all shared team coins finish', () {
+    final game = DaayakattaiGame(mode: GameMode.fourPlayerTeams);
+    // Players 0 and 2 share Team 0's pool on arm 0.
+    expect(identical(game.players[0].pieces, game.players[2].pieces), isTrue);
+    game.players[0].hasVettu = true;
+    expect(game.players[2].hasVettu, isTrue);
+    for (var piece = 0; piece < 3; piece++) {
+      game.debugSetupPiece(0, piece, PieceState.finished);
     }
-    game.finishedRankings.addAll([1,0]);
-    game.players[2].hasVettu=true;
-    for(var piece=0;piece<3;piece++) {
-      game.debugSetupPiece(2,piece,PieceState.finished);
-    }
-    game.debugSetupPiece(2,3,PieceState.inner,pathStep:64);
-    game.debugSetupGameState(currentPlayerIndex:2,rollingPhase:false,customRolls:[2]);
+    game.debugSetupPiece(0, 3, PieceState.inner, pathStep: 64);
+    game.debugSetupGameState(
+        currentPlayerIndex: 2, rollingPhase: false, customRolls: [2]);
     game.applyMove(game.getLegalMoves().single);
-    expect(game.isGameOver,isTrue);
-    expect(game.winningTeamId,0);
-    expect(game.players[3].allFinished,isFalse);
-    expect(game.finishedRankings,[1,0,2]);
+    expect(game.isGameOver, isTrue);
+    expect(game.winningTeamId, 0);
+    expect(game.teams[0].allFinished, isTrue);
+    expect(game.players[0].allFinished, isTrue);
+    expect(game.players[2].allFinished, isTrue);
+    expect(game.players[1].allFinished, isFalse);
   });
   test('A finished player immediately gives up unused banked values', () {
     final game = DaayakattaiGame(mode: GameMode.fourPlayer);
@@ -107,6 +107,9 @@ void main() {
                 expect(game.needsRoll, isTrue);
                 expect(game.pendingRolls, isEmpty);
               }
+            }
+            for (final team in game.teams) {
+              expect(team.pieces.length, coins);
             }
             for (final player in game.players) {
               expect(player.pieces.length, coins);

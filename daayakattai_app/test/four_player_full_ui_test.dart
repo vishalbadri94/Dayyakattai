@@ -77,12 +77,12 @@ void main() {
           expect(painter().activeArm, player.armIndex % 4,
               reason:
                   'Painter must track the current active arm at action $actions');
-          for (var arm = 0; arm < 4; arm++) {
+          for (final arm in game.teams.map((t) => t.armIndex % 4)) {
             final home = tester
                 .widget<Container>(find.byKey(ValueKey('home-name-$arm')));
             final decoration = home.decoration! as BoxDecoration;
             expect(decoration.boxShadow?.isNotEmpty ?? false,
-                arm == player.armIndex,
+                arm == player.armIndex % 4,
                 reason: 'Exactly the current home must glow');
           }
           expect(player.allFinished, isFalse);

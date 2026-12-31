@@ -93,7 +93,7 @@ void main() {
       expect(find.textContaining('Quick Match'), findsNothing);
       await tester.tap(find.text('தனிப்பயன் / Custom'));
       await tester.pumpAndSettle();
-      expect(find.textContaining('Pieces per player'), findsOneWidget);
+      expect(find.textContaining('Coins per team'), findsOneWidget);
       expect(tester.takeException(), isNull);
     });
   }
@@ -277,6 +277,112 @@ void main() {
       picture.dispose();
     });
     await tester.pumpWidget(const SizedBox.shrink());
+  });
+
+  testWidgets('Player count and team setup launch expected modes and capture UI',
+      (tester) async {
+    for (final size in [
+      const Size(412, 915),
+      const Size(413, 915),
+      const Size(1440, 900),
+    ]) {
+      tester.view.physicalSize = size;
+      tester.view.devicePixelRatio = 1;
+      addTearDown(() {
+        tester.view.resetPhysicalSize();
+        tester.view.resetDevicePixelRatio();
+      });
+      final key = GlobalKey();
+      await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          builder: (context, child) => MediaQuery(
+            data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(size.width == 413 ? 1.5 : 1)),
+            child: child!,
+          ),
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.dark(useMaterial3: true).copyWith(
+            textTheme: ThemeData.dark().textTheme.apply(
+                fontFamily: 'Preview', fontFamilyFallback: ['TamilPreview']),
+          ),
+          home: const GameSetupScreen(initialPlayStyle: 3),
+        ),
+      ));
+      await tester.pumpAndSettle();
+      // Select 6 players -> defaults to 3 Teams x 2; toggle to 2 Teams x 3 and verify
+      final count6 = find.byKey(const ValueKey('player-count-6'));
+      await tester.ensureVisible(count6);
+      await tester.tap(count6);
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('team-mode-sixPlayerTeams')),
+          findsOneWidget);
+      expect(find.byKey(const ValueKey('team-mode-sixPlayerTwoTeams')),
+          findsOneWidget);
+      expect(tester.takeException(), isNull);
+      await tester.runAsync(() async {
+        final boundary =
+            key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+        final picture = await boundary.toImage();
+        final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+        final file =
+            File('../docs/captures/redesign_setup_${size.width.toInt()}.png');
+        file.parent.createSync(recursive: true);
+        file.writeAsBytesSync(bytes!.buffer.asUint8List());
+        picture.dispose();
+      });
+      if (size.width == 412) {
+        // Also verify 8 (4x2) and 12 (4x3), and switch back to 6 (3x2) + 6 coins to launch board
+        final count8 = find.byKey(const ValueKey('player-count-8'));
+        await tester.ensureVisible(count8);
+        await tester.tap(count8);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('team-mode-eightPlayerTeams')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('team-mode-eightPlayerTwoTeams')),
+            findsOneWidget);
+
+        final count12 = find.byKey(const ValueKey('player-count-12'));
+        await tester.ensureVisible(count12);
+        await tester.tap(count12);
+        await tester.pumpAndSettle();
+        expect(find.byKey(const ValueKey('team-mode-twelvePlayerTeams')),
+            findsOneWidget);
+        expect(find.byKey(const ValueKey('team-mode-twelvePlayerThreeTeams')),
+            findsOneWidget);
+
+        await tester.ensureVisible(count6);
+        await tester.tap(count6);
+        await tester.pumpAndSettle();
+        await tester.tap(find.byKey(const ValueKey('team-mode-sixPlayerTeams')));
+        await tester.pumpAndSettle();
+        final coins6 = find.byKey(const ValueKey('piece-count-6'));
+        await tester.ensureVisible(coins6);
+        await tester.tap(coins6);
+        await tester.pumpAndSettle();
+
+        final start = find.textContaining('Start Custom Match');
+        await tester.ensureVisible(start);
+        await tester.tap(start);
+        await tester.pump();
+        await tester.pump(const Duration(milliseconds: 500));
+        final board = tester.widget<DaayakattaiBoard>(find.byType(DaayakattaiBoard));
+        expect(board.initialMode, GameMode.sixPlayerTeams);
+        expect(board.coinsPerPlayer, 6);
+        expect(tester.takeException(), isNull);
+        await tester.runAsync(() async {
+          final boundary =
+              key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+          final picture = await boundary.toImage();
+          final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+          final file = File('../docs/captures/redesign_team6_412.png');
+          file.parent.createSync(recursive: true);
+          file.writeAsBytesSync(bytes!.buffer.asUint8List());
+          picture.dispose();
+        });
+      }
+      await tester.pumpWidget(const SizedBox.shrink());
+    }
   });
 
   testWidgets('App still opens through onboarding', (tester) async {
