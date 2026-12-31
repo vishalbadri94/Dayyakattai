@@ -19,9 +19,16 @@ class DaayakattaiAudioService {
   final math.Random _sfxRandom = math.Random();
   bool _isInitialized = false;
   bool _isSpeaking = false;
+  bool? _soundEnabled;
+  bool? _voiceEnabled;
 
   // Current language setting
   static Language language = Language.tamil;
+
+  static void updatePreferences({bool? soundEnabled, bool? voiceEnabled}) {
+    if (soundEnabled != null) _instance._soundEnabled = soundEnabled;
+    if (voiceEnabled != null) _instance._voiceEnabled = voiceEnabled;
+  }
 
   // Tamil number translations for dice rolls (1-12)
   static const Map<int, String> _tamilNumbers = {
@@ -64,6 +71,13 @@ class DaayakattaiAudioService {
         debugPrint('TTS Error: $error');
       });
 
+      _soundEnabled = await DaayakattaiStorageService.getSoundEnabled();
+      _voiceEnabled = await DaayakattaiStorageService.getVoiceEnabled();
+      unawaited(_sounds.warmUp(const [
+        'audio/brass_toss.wav',
+        'audio/piece_tap.wav',
+      ]));
+
       _isInitialized = true;
       debugPrint('DaayakattaiAudioService initialized successfully');
     } catch (e) {
@@ -84,11 +98,15 @@ class DaayakattaiAudioService {
 
   /// Internal method to speak text with error handling
   Future<void> _speak(String text) async {
-    if (!await DaayakattaiStorageService.getVoiceEnabled()) return;
+    final voiceEnabled =
+        _voiceEnabled ??= await DaayakattaiStorageService.getVoiceEnabled();
+    if (!voiceEnabled) return;
     if (!_isInitialized) {
       debugPrint('TTS not initialized. Attempting to initialize...');
       await init();
-      if (!await DaayakattaiStorageService.getVoiceEnabled()) return;
+      final recheckedVoice =
+          _voiceEnabled ??= await DaayakattaiStorageService.getVoiceEnabled();
+      if (!recheckedVoice) return;
       if (!_isInitialized) {
         debugPrint('TTS initialization failed. Cannot speak: $text');
         return;
@@ -144,7 +162,9 @@ class DaayakattaiAudioService {
     double rate = 1.0,
   }) async {
     try {
-      if (!await DaayakattaiStorageService.getSoundEnabled()) return;
+      final soundEnabled =
+          _soundEnabled ??= await DaayakattaiStorageService.getSoundEnabled();
+      if (!soundEnabled) return;
       await _sounds.play(asset, volume: volume, rate: rate);
     } catch (e) {
       debugPrint('Sound playback unavailable: $e');
@@ -229,6 +249,8 @@ class DaayakattaiAudioService {
       await _sounds.dispose();
       _isInitialized = false;
       _isSpeaking = false;
+      _soundEnabled = null;
+      _voiceEnabled = null;
       debugPrint('DaayakattaiAudioService disposed');
     } catch (e) {
       debugPrint('Failed to dispose TTS: $e');

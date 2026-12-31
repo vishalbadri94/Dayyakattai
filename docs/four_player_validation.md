@@ -62,6 +62,28 @@ C:\src\flutter\bin\flutter.bat build web --no-pub --no-wasm-dry-run --no-web-res
 .\venv\Scripts\python.exe scripts/browser_four_player_check.py --only-performance
 ```
 
+## 2026-12-31 Re-Verification & Cold First-Roll Optimization (`ISS-005`, `ISS-006`, `ISS-008`)
+
+After the HUD/board-visibility redesign and Chess/Ludo polish (`PR #1`), live Chrome checks uncovered and resolved a real-browser accessibility regression plus two major cold first-roll bottlenecks:
+
+- **Roll-button `Semantics` fix (`daayakattai_board.dart`):** In the new HUD, the outer `liveRegion` wrapper merged `rollButton`'s `'தாயம் எறி / Roll sticks'` label upward so the button's AX node exposed only `'எறி / Roll'`. Moving the `liveRegion` onto a dedicated `1×1` `Positioned` node and placing `Semantics(label: 'தாயம் எறி / Roll sticks', excludeSemantics: true)` inside `FilledButton.child` restored clean button exposure and allowed unmodified `scripts/browser_four_player_check.py` to complete end-to-end.
+- **Silent headless Playwright QA (`scripts/browser_{four_player,identity}_check.py`):** Added `--mute-audio` and a `window.speechSynthesis` no-op init script so automated browser checks no longer send chopped 20× speed TTS to Windows speakers.
+- **Live Chrome verification results (2026-12-31):**
+  - `.\scripts\check_game.ps1 -BuildWeb`: exit `0`, **104 / 104** tests (`docs/qa/game-check-20261231-141353-597.log`).
+  - `.\scripts\check_game.ps1 -Browser`: exit `0`, **104 / 104** tests, all invitation/remembered-identity flows passed, `0` runtime errors (`docs/qa/game-check-20261231-141721-220.log`).
+  - Full Chrome 4-player match (`browser_four_player_check.py --only-full`): `JUNCTION INPUT PASS`, `863` actions (`442` rolls, `384` moves, `37` automatic passes), rankings `[0, 3, 1, 2]`, winner team `0`, `0` runtime errors.
+  - High-resolution captures inspected: `four_player_{start,midgame,turn_412,turn_1280,result}.png`, `identity_named_invitation.png`, and `redesign_game_412.png`. Active turn highlight (`ISS-007`) matches Player 3 at both `412` and `1280 px`; radial-gradient dice shadows render cleanly. *(Minor non-blocking notes: the transient toast pill at `top: 8` briefly overlaps top safe cell `(0, 7)`, and the AppBar title in `identity_named_invitation.png` truncates to `குடும்ப அழைப்பு / Family inv...`.)*
+- **Cold first-roll profiling & fixes (`ISS-008`):** V8 CPU profiling (`Profiler.start`) pinpointed (1) lazy `web.AudioContext()` creation inside `audioplayers_web`'s `recreateNode()` (`358` samples) and (2) deferred Skia WebGL 3D perspective shader compilation at rest (`spin = 6π` reduced to 2D affine; `107` `getProgramParameter`/`getShaderParameter` samples). Fixed via `GameSoundPlayer.warmUp()` calling `setSource()` on `kIsWeb`, `DiceAnimationWidget` using `spin = 0.001` at rest, moving `AnimatedBuilder` inside the dice stage `Container`, replacing per-frame dynamic `BoxShadow` blur with a radial-gradient `_ContactShadow`, and caching Sound/Voice preferences in `DaayakattaiAudioService`.
+
+| Viewport | Phase | Baseline Median / p95 / Max (ms) | After Median / p95 / Max (ms) | Frames > 50 ms | Long tasks (ms) |
+|---|---|---:|---:|---:|---|
+| 412 px | Cold first roll | 16.7 / 33.4 / **633.1** | 16.7 / 33.5 / **216.6** *(−66%)* | 5 → 5 | `[130, 624, 52, 91, 50, 61]` → `[203, 68, 66, 51, 89, 72]` |
+| 412 px | Warm second roll | 16.7 / 16.8 / **49.9** | 16.7 / 16.9 / **66.6** | 0 → 1 | `[54]` → `[63]` |
+| 1280 px | Cold first roll | 16.7 / 33.5 / **83.5** | 16.7 / 33.3 / **99.9** | 5 → 2 | `[85, 83, 66, 54]` → `[77, 61]` |
+| 1280 px | Warm second roll | 16.7 / 16.8 / **50.0** | 16.7 / 16.9 / **33.4** | 0 → 0 | `[53]` → `[]` |
+
+`412 px` cold first-roll max dropped **416.5 ms (−66%)**. A residual ~`203 ms` first-context spike remains in headless Chrome (measured separately with zero concurrent builds); physical-device profiling is still required (`ISS-010`).
+
 ## Limits
 
 Headless Chrome on this computer is not a physical Android performance measurement. A cold first-roll hitch was observed in the final sample despite mostly smooth warm samples; retain that distinction when reporting performance. Real speakers, touch hardware, background/resume and live networking still require device/server testing. Tests improve confidence; they do not prove absence of all logic issues or every possible long-game strategy.

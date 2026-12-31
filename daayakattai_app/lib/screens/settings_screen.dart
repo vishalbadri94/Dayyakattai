@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import '../services/daayakattai_audio_service.dart';
 import '../services/daayakattai_storage_service.dart';
 
 class SettingsScreen extends StatefulWidget {
@@ -114,6 +115,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _soundEnabled,
                     onChanged: (val) async {
                       setState(() => _soundEnabled = val);
+                      DaayakattaiAudioService.updatePreferences(
+                          soundEnabled: val);
                       await DaayakattaiStorageService.setSoundEnabled(val);
                     },
                     title: const Text(
@@ -133,6 +136,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     value: _voiceEnabled,
                     onChanged: (val) async {
                       setState(() => _voiceEnabled = val);
+                      DaayakattaiAudioService.updatePreferences(
+                          voiceEnabled: val);
                       await DaayakattaiStorageService.setVoiceEnabled(val);
                     },
                     title: const Text(

@@ -49,18 +49,18 @@ Central backlog of known defects, quality gaps, missing features, and security i
 ## P1 — Graphics Quality, Layout Space, Gameplay Bugs & Feel
 
 ### ISS-005 — Game graphics not yet at high-quality commercial standard
-- **Status:** In Progress (Phase 1 + Phase 2 Chess/Ludo polish verified in captures; device review open)
+- **Status:** In Progress (Phase 1 + Phase 2 Chess/Ludo polish verified in automated tests AND live Chrome; device review open)
 - **Area:** Visual Design / Rendering
-- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `docs/captures/redesign_game_412.png`, `docs/captures/redesign_midgame_412.png`, `docs/captures/redesign_game_1440.png`
-- **Done:** Rosewood/teak bezel with carved wood-grain lines and brass clasps; radial emerald felt; alternating warm ivory & toasted sandalwood chessboard tiles; lotus/kolam safe cells; jewel-tinted inner runways; clockwise outer-path chevrons; central *Pazham* sanctuary medallion with finished-piece team pips; 3D sculpted brass-and-lacquer pawns (bronze pedestal base, gold bezel, enameled dome, *Vettu* 4-point star, *Jodu* count badge); Chess/Lichess tactical cues (last-move amber glaze, legal target dots, pulsing crimson-gold capture rings); L-notched corner yard trays; expanding landing/capture ripple + damped capture micro-shake; `ui.Picture` static-layer caching.
+- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `docs/captures/redesign_game_412.png`, `docs/captures/redesign_midgame_412.png`, `docs/captures/redesign_game_1440.png`, `docs/captures/four_player_*.png`
+- **Done:** Rosewood/teak bezel with carved wood-grain lines and brass clasps; radial emerald felt; alternating warm ivory & toasted sandalwood chessboard tiles; lotus/kolam safe cells; jewel-tinted inner runways; clockwise outer-path chevrons; central *Pazham* sanctuary medallion with finished-piece team pips; 3D sculpted brass-and-lacquer pawns (bronze pedestal base, gold bezel, enameled dome, *Vettu* 4-point star, *Jodu* count badge); Chess/Lichess tactical cues (last-move amber glaze, legal target dots, pulsing crimson-gold capture rings); L-notched corner yard trays; expanding landing/capture ripple + damped capture micro-shake; `ui.Picture` static-layer caching; radial-gradient dice contact shadows. Re-verified in live Chrome (`863`-action full match + high-res capture inspection, `0` runtime errors).
 - **Remaining:** Physical-device visual & frame-pacing review (`ISS-008`, `ISS-010`).
 
 ### ISS-006 — Roll-sticks / dice UI occupies too much screen space
-- **Status:** Improved (automated + screenshot verified — pending user/device approval)
+- **Status:** Live Chrome verified (pending physical-device comfort review)
 - **Area:** Layout / Responsive UX
 - **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `daayakattai_app/lib/widgets/dice_animation_widget.dart`
-- **Done:** Removed the permanent top turn banner (`current-turn-banner`), slimmed top chrome to circular pill icons, replaced persistent turn text with transient floating toast popups + live-region semantics + active home nameplate icon/glow, and compacted the roll sticks + result + Roll button into a single space-efficient dock. In the follow-up visibility pass: switched `boardRect` to a proportional bezel margin, moved landscape toolbar pills into the right control panel and removed the `880 px` cap (centering `[Board + SidePanel]` so wide screens keep dice beside the board), tightened portrait padding and bumped tall-portrait compact dice dock to a `64 dp` bilingual `எறி / Roll` button (with stacked `Roll` on narrow `320 px`). Board container / painted grid: `316` (`308×308`) at `320×568`, `408` (`398×398`) at `412×915`, `764` (`746×746`) at `768×1024`, `760` (`742×742`) at `1024×768`, and `892` (`871×871`) at `1440×900`.
-- **Remaining:** User visual sign-off, live browser check (`four_player_browser.dart`), and physical-device comfort review.
+- **Done:** Removed the permanent top turn banner (`current-turn-banner`), slimmed top chrome to circular pill icons, replaced persistent turn text with transient floating toast popups + live-region semantics + active home nameplate icon/glow, and compacted the roll sticks + result + Roll button into a single space-efficient dock. In the follow-up visibility pass: switched `boardRect` to a proportional bezel margin, moved landscape toolbar pills into the right control panel and removed the `880 px` cap (centering `[Board + SidePanel]` so wide screens keep dice beside the board), tightened portrait padding and bumped tall-portrait compact dice dock to a `64 dp` bilingual `எறி / Roll` button (with stacked `Roll` on narrow `320 px`). Board container / painted grid: `316` (`308×308`) at `320×568`, `408` (`398×398`) at `412×915`, `764` (`746×746`) at `768×1024`, `760` (`742×742`) at `1024×768`, and `892` (`871×871`) at `1440×900`. Fixed real-browser `Roll sticks` `Semantics` merge bug (verified via full `863`-action Chrome match, `four_player_turn_{412,1280}.png`, and `check_game.ps1 -Browser`).
+- **Remaining:** Physical-device comfort review (`ISS-010`). Minor non-blocking polish: transient toast pill at `top: 8` briefly overlaps top cell `(0, 7)`.
 
 ### ISS-007 — Stale home-quadrant turn highlight bug
 - **Status:** Fixed (automated + screenshot verified)
@@ -69,11 +69,11 @@ Central backlog of known defects, quality gaps, missing features, and security i
 - **Fix:** Added immutable `activePlayerIndex`, `activeArm`, and `pieceSnapshot` fields to `DaayakattaiBoardPainter`, compared full `validPieceKeys` via `setEquals`, and verified with the new `shouldRepaint` regression test in `daayakattai_app/test/four_player_full_ui_test.dart` plus all 4 full UI matches and updated `redesign_game_*.png` captures.
 
 ### ISS-008 — Cold first-roll performance hitch (649.8 ms)
-- **Status:** Open
+- **Status:** Improved (headless Chrome `412 px` cold max reduced **66%**: `633.1 ms → 216.6 ms`; physical-device profiling open)
 - **Area:** Performance
-- **Location:** `docs/four_player_validation.md` (`docs/qa/four_player_browser.json`)
-- **Problem:** Normal-speed Chrome sampling at 412 px recorded a **649.8 ms** max frame interval on the cold first roll (and 66.4 ms max on warm second roll). Root cause is unprofiled (likely first-use shader compilation, audio asset decode, font rasterization, or painter repaint cost).
-- **Acceptance criteria:** Profile and eliminate the cold-roll spike so target hardware and browser samples stay smooth; document before/after timings without concurrent build load.
+- **Location:** `docs/four_player_validation.md` (`docs/qa/four_player_browser.json`), `daayakattai_app/lib/services/game_sound_player.dart`, `daayakattai_app/lib/services/daayakattai_audio_service.dart`, `daayakattai_app/lib/widgets/dice_animation_widget.dart`
+- **Done:** V8 CPU profiling identified lazy `audioplayers_web` `AudioContext` creation inside `recreateNode()` and deferred Skia 3D perspective shader compilation at rest (`spin = 6π` reduced to 2D affine). Added `GameSoundPlayer.warmUp()` calling `setSource()` on `kIsWeb` (without crashing VM widget tests), in-memory cached Sound/Voice prefs synced from `SettingsScreen`, `AnimatedBuilder` isolation inside the dice stage, radial-gradient `_ContactShadow`, and `spin = 0.001` at rest. Measured `412 px` cold first-roll max dropped **`633.1 ms → 216.6 ms`** (long task `624 ms → 203 ms`); `1280 px` warm second-roll max dropped `50.0 ms → 33.4 ms` (`0` long tasks).
+- **Remaining:** Residual ~`203 ms` first-context spike in headless Chrome and real physical-device profiling (`ISS-010`).
 
 ### ISS-009 — Thin audio & zero haptic feedback
 - **Status:** Implemented (automated verified; physical-speaker & device feel review open)

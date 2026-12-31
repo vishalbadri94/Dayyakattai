@@ -204,19 +204,13 @@ class _DiceAnimationWidgetState extends State<DiceAnimationWidget>
                     _dragTravel.distance > 18) widget.onTap?.call();
               }
             : null,
-        child: AnimatedBuilder(
-          animation: _controller,
-          builder: (context, child) {
-            final double containerW = widget.width ?? 320.0;
-            final double containerH = widget.height ?? 115.0;
-            final activeHighlight = widget.canRoll && !_isRolling;
-            final rimColor = activeHighlight
-                ? (widget.accentColor ?? const Color(0xFFF5CD54))
-                : const Color(0xFFD4AF37).withValues(alpha: 0.35);
-            final stage = Container(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Container(
               key: const ValueKey('dice-stage'),
-              width: containerW,
-              height: containerH,
+              width: widget.width ?? 320.0,
+              height: widget.height ?? 115.0,
               decoration: BoxDecoration(
                 gradient: const RadialGradient(
                   center: Alignment(0, -0.25),
@@ -229,33 +223,31 @@ class _DiceAnimationWidgetState extends State<DiceAnimationWidget>
                 ),
                 borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: activeHighlight
+                  color: widget.canRoll && !_isRolling
                       ? const Color(0xFFF5CD54)
                       : const Color(0xFFD4AF37).withValues(alpha: 0.35),
-                  width: activeHighlight ? 1.8 : 1.0,
+                  width: widget.canRoll && !_isRolling ? 1.8 : 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: activeHighlight
-                        ? rimColor.withValues(alpha: 0.35)
-                        : Colors.black.withValues(alpha: 0.45),
-                    blurRadius: activeHighlight ? 12 : 8,
-                    spreadRadius: activeHighlight ? 1.5 : 0.5,
+                    color: (widget.canRoll && !_isRolling
+                            ? (widget.accentColor ?? const Color(0xFFF5CD54))
+                            : Colors.black)
+                        .withValues(
+                            alpha: widget.canRoll && !_isRolling ? 0.35 : 0.45),
+                    blurRadius: widget.canRoll && !_isRolling ? 12 : 8,
+                    spreadRadius: widget.canRoll && !_isRolling ? 1.5 : 0.5,
                   ),
                 ],
               ),
-              child: Stack(
-                alignment: Alignment.center,
-                children: [
-                  _buildDiceRods(),
-                ],
+              child: AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) =>
+                    RepaintBoundary(child: _buildDiceRods()),
               ),
-            );
-            return Column(mainAxisSize: MainAxisSize.min, children: [
-              stage,
-              if (widget.showPrompt) _buildFeedback(),
-            ]);
-          },
+            ),
+            if (widget.showPrompt) _buildFeedback(),
+          ],
         ),
       ),
     );
@@ -303,7 +295,9 @@ class _DiceAnimationWidgetState extends State<DiceAnimationWidget>
                 math.pi * (t - contacts[i]) / (contacts[i + 1] - contacts[i]));
       }
     }
-    final spin = 6 * math.pi * Curves.easeOutCubic.transform(release);
+    final spin = _isRolling
+        ? 6 * math.pi * Curves.easeOutCubic.transform(release)
+        : 0.001;
     final targetFace = stick == 0 ? _die1 : _die2;
     final face = !_isRolling || t >= .91
         ? targetFace
@@ -396,6 +390,9 @@ class _ContactShadow extends StatelessWidget {
     final safeOpacity = opacity.clamp(0.0, 1.0);
     final safeBlur = blurRadius.clamp(1.0, 40.0);
 
+    final double w = 100 + safeBlur * 1.4;
+    final double h = 20 + safeBlur * 0.55;
+
     return Positioned(
       left: 0,
       right: 0,
@@ -406,23 +403,18 @@ class _ContactShadow extends StatelessWidget {
           child: Transform.translate(
             offset: Offset(x, y),
             child: Container(
-              width: 100,
-              height: 20,
+              width: w,
+              height: h,
               decoration: BoxDecoration(
-                borderRadius: const BorderRadius.all(Radius.elliptical(50, 10)),
+                borderRadius: BorderRadius.all(Radius.elliptical(w / 2, h / 2)),
                 gradient: RadialGradient(
                   colors: [
-                    Colors.black.withOpacity(safeOpacity * 0.6),
+                    Colors.black.withValues(alpha: safeOpacity * 0.65),
+                    Colors.black.withValues(alpha: safeOpacity * 0.25),
                     Colors.transparent,
                   ],
+                  stops: const [0.0, 0.55, 1.0],
                 ),
-                boxShadow: [
-                  BoxShadow(
-                    color: Colors.black.withOpacity(safeOpacity * 0.4),
-                    blurRadius: safeBlur,
-                    spreadRadius: safeBlur * 0.5,
-                  ),
-                ],
               ),
             ),
           ),
@@ -445,15 +437,14 @@ class _DaayakattaiRod extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return RepaintBoundary(
-        child: CustomPaint(
+    return CustomPaint(
       size: const Size(118, 28),
       painter: _DaayakattaiRodPainter(
         face: face,
         isRolling: isRolling,
         gleamProgress: gleamProgress,
       ),
-    ));
+    );
   }
 }
 

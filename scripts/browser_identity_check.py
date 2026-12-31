@@ -12,6 +12,7 @@ BASE = 'http://localhost:8765/'
 class GameBrowser:
     def __init__(self, context):
         self.page = context.new_page()
+        self.page.add_init_script("if (window.speechSynthesis) { window.speechSynthesis.speak = () => {}; window.speechSynthesis.cancel = () => {}; }")
         self.cdp = context.new_cdp_session(self.page)
         self.errors = []
         self.page.on('pageerror', lambda error: self.errors.append(str(error)))
@@ -53,7 +54,7 @@ class GameBrowser:
 
 def main():
     with sync_playwright() as p:
-        browser=p.chromium.launch(channel='chrome', headless=True)
+        browser=p.chromium.launch(channel='chrome', headless=True, args=['--mute-audio'])
         host_context=browser.new_context(viewport={'width':1280,'height':900}, permissions=['clipboard-read','clipboard-write'])
         host=GameBrowser(host_context)
         host.open(BASE)
