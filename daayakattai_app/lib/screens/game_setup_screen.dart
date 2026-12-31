@@ -75,23 +75,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
     });
   }
 
-  int _getRequiredPlayerCount(GameMode mode) {
-    switch (mode) {
-      case GameMode.twoPlayer:
-        return 2;
-      case GameMode.threePlayer:
-        return 3;
-      case GameMode.fourPlayer:
-      case GameMode.fourPlayerTeams:
-        return 4;
-      case GameMode.sixPlayerTeams:
-        return 6;
-      case GameMode.eightPlayerTeams:
-        return 8;
-      case GameMode.twelvePlayerTeams:
-        return 12;
-    }
-  }
+  int _getRequiredPlayerCount(GameMode mode) => mode.playerCount;
 
   void _resetSeatAssignments() {
     _seatAssignments.clear();
@@ -114,25 +98,6 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
           _seatAssignments[i] = null;
         }
       }
-    }
-  }
-
-  String _modeLabel(GameMode mode) {
-    switch (mode) {
-      case GameMode.twoPlayer:
-        return '2 Players / இருவர்';
-      case GameMode.threePlayer:
-        return '3 Players / மூவர்';
-      case GameMode.fourPlayer:
-        return '4 Players / நால்வர்';
-      case GameMode.fourPlayerTeams:
-        return '2v2 Teams / அணிகள்';
-      case GameMode.sixPlayerTeams:
-        return '6 Players (3 Teams)';
-      case GameMode.eightPlayerTeams:
-        return '8 Players (4 Teams)';
-      case GameMode.twelvePlayerTeams:
-        return '12 Players (4 Teams)';
     }
   }
 
@@ -160,8 +125,9 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
   }
 
   void _startQuickMatch() {
-    final quickProfiles = _allProfiles.take(4).toList();
-    while (quickProfiles.length < 4) {
+    final requiredCount = _selectedMode.playerCount;
+    final quickProfiles = _allProfiles.take(requiredCount).toList();
+    while (quickProfiles.length < requiredCount) {
       final i = quickProfiles.length;
       quickProfiles.add(PlayerProfile(
         id: 'quick-$i',
@@ -171,12 +137,13 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
       ));
     }
     _launchGame(
-        mode: GameMode.fourPlayer,
+        mode: _selectedMode,
         coins: _selectedCoins,
         profiles: quickProfiles);
   }
 
   void _startNpcMatch() {
+    final requiredCount = _selectedMode.playerCount;
     final humanProfile = _allProfiles.isNotEmpty
         ? _allProfiles.first
         : PlayerProfile(
@@ -185,29 +152,38 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
             colorHex: '0xFFC62828',
             avatarKey: '👤');
 
-    final npcNames = [
-      PlayerProfile(
-          id: 'npc-1',
-          name: 'NPC Ramu (ராமு)',
-          colorHex: '0xFF1565C0',
-          avatarKey: '🤖'),
-      PlayerProfile(
-          id: 'npc-2',
-          name: 'NPC Lakshmi (லக்ஷ்மி)',
-          colorHex: '0xFF2E7D32',
-          avatarKey: '🤖'),
-      PlayerProfile(
-          id: 'npc-3',
-          name: 'NPC Kumar (குமார்)',
-          colorHex: '0xFF7B1FA2',
-          avatarKey: '🤖'),
+    const npcTemplates = [
+      ('NPC Ramu (ராமு)', '0xFF1565C0'),
+      ('NPC Lakshmi (லக்ஷ்மி)', '0xFF2E7D32'),
+      ('NPC Kumar (குமார்)', '0xFF7B1FA2'),
+      ('NPC Meena (மீனா)', '0xFFC62828'),
+      ('NPC Ravi (ரவி)', '0xFF1565C0'),
+      ('NPC Priya (பிரியா)', '0xFF2E7D32'),
+      ('NPC Karthik (கார்த்திக்)', '0xFF7B1FA2'),
+      ('NPC Devi (தேவி)', '0xFFC62828'),
+      ('NPC Arjun (அர்ஜுன்)', '0xFF1565C0'),
+      ('NPC Kavitha (கவிதா)', '0xFF2E7D32'),
+      ('NPC Vikram (விக்ரம்)', '0xFF7B1FA2'),
     ];
 
+    final profiles = <PlayerProfile>[humanProfile];
+    final npcIndices = <int>[];
+    for (int i = 1; i < requiredCount; i++) {
+      final tmpl = npcTemplates[(i - 1) % npcTemplates.length];
+      profiles.add(PlayerProfile(
+        id: 'npc-$i',
+        name: tmpl.$1,
+        colorHex: tmpl.$2,
+        avatarKey: '🤖',
+      ));
+      npcIndices.add(i);
+    }
+
     _launchGame(
-      mode: GameMode.fourPlayer,
+      mode: _selectedMode,
       coins: _selectedCoins,
-      profiles: [humanProfile, npcNames[0], npcNames[1], npcNames[2]],
-      npcPlayerIndices: [1, 2, 3],
+      profiles: profiles,
+      npcPlayerIndices: npcIndices,
       npcDifficulty: _npcDifficulty,
     );
   }
@@ -282,7 +258,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                             color: Color(0xFFB8C7BE),
                             height: 1.5)),
                     const SizedBox(height: 24),
-                    const Text('காய்கள் / Pieces per player',
+                    const Text('காய்கள் / Coins per team (4 or 6)',
                         style:
                             TextStyle(fontSize: 18, color: Color(0xFFF5EEDD))),
                     const SizedBox(height: 8),
@@ -299,7 +275,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                                       padding: const EdgeInsets.symmetric(
                                           horizontal: 12, vertical: 16),
                                       child: Text(
-                                          '$count காய்கள் / $count pieces',
+                                          '$count காய்கள் / $count coins',
                                           style:
                                               const TextStyle(fontSize: 18))),
                                   selectedColor: const Color(0xFF526A50),
@@ -335,14 +311,19 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                                 borderRadius: BorderRadius.circular(16)),
                           );
                         })),
-                    const SizedBox(height: 28),
+                    if (_playStyle != 2) ...[
+                      const SizedBox(height: 24),
+                      _buildPlayerAndTeamSelector(),
+                    ],
+                    const SizedBox(height: 24),
                     if (_playStyle == 0) ...[
                       // ==================== QUICK PLAY ====================
                       _buildMenuCard(
                         icon: Icons.play_arrow_rounded,
                         iconBg: true,
                         title: 'உடனடி ஆட்டம் / Quick Match',
-                        subtitle: '4 வீரர்கள் • 4 காய்கள் • நேரடி விளையாட்டு',
+                        subtitle:
+                            '$requiredCount வீரர்கள் (${_selectedMode.formationLabel}) • $_selectedCoins காய்கள் / team',
                         buttonLabel: 'இப்போதே தொடங்கு • Play Now',
                         buttonIcon: Icons.bolt,
                         onButton: _startQuickMatch,
@@ -359,19 +340,35 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                             alignment: WrapAlignment.spaceAround,
                             runSpacing: 6,
                             spacing: 8,
-                            children: _allProfiles.take(4).map((p) {
+                            children: List.generate(requiredCount, (i) {
+                              final p = i < _allProfiles.length
+                                  ? _allProfiles[i]
+                                  : null;
+                              final teamId = i % _selectedMode.teamCount;
+                              final teamArm = _selectedMode.teamArms[teamId];
+                              final teamDot = _teamSeatColor(teamArm);
                               return Row(
                                 mainAxisSize: MainAxisSize.min,
                                 children: [
-                                  Text(p.avatarKey,
-                                      style: const TextStyle(fontSize: 16)),
+                                  Container(
+                                    width: 10,
+                                    height: 10,
+                                    decoration: BoxDecoration(
+                                      color: teamDot,
+                                      shape: BoxShape.circle,
+                                    ),
+                                  ),
                                   const SizedBox(width: 4),
-                                  Text(p.name.split(' ').first,
-                                      style: const TextStyle(
-                                          color: Colors.white70, fontSize: 16)),
+                                  Text(
+                                    p != null
+                                        ? '${p.avatarKey} ${p.name.split(' ').first}'
+                                        : '👤 P${i + 1}',
+                                    style: const TextStyle(
+                                        color: Colors.white70, fontSize: 16),
+                                  ),
                                 ],
                               );
-                            }).toList(),
+                            }),
                           ),
                         ),
                       ),
@@ -464,80 +461,27 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                     ],
                     if (_playStyle == 3) ...[
                       // ==================== CUSTOM MATCH SECTION ====================
-                      Row(
+                      const Row(
                         children: [
-                          const Expanded(
+                          Icon(Icons.tune_rounded, color: _gold, size: 20),
+                          SizedBox(width: 8),
+                          Expanded(
                             child: Text(
-                              '⚙️ தனிப்பயன் ஆட்டம் / Custom Match',
+                              'தனிப்பயன் ஆட்டம் / Custom Match',
                               style: TextStyle(
                                   color: _gold,
                                   fontSize: 16,
                                   fontWeight: FontWeight.bold,
                                   letterSpacing: 0.5),
-                              overflow: TextOverflow.ellipsis,
                             ),
                           ),
-                          Container(
-                              height: 1,
-                              width: 40,
-                              color: _gold.withValues(alpha: 0.3)),
                         ],
                       ),
                       const SizedBox(height: 12),
 
-                      // Mode chips
-                      const Text('விளையாட்டு முறை / Game Mode:',
-                          style:
-                              TextStyle(color: Colors.white70, fontSize: 16)),
-                      const SizedBox(height: 8),
-                      Wrap(
-                        spacing: 8,
-                        runSpacing: 8,
-                        children: [
-                          GameMode.twoPlayer,
-                          GameMode.threePlayer,
-                          GameMode.fourPlayer,
-                          GameMode.fourPlayerTeams,
-                        ].map((mode) {
-                          final isSelected = _selectedMode == mode;
-                          return GestureDetector(
-                            onTap: () => setState(() {
-                              _selectedMode = mode;
-                              _resetSeatAssignments();
-                            }),
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                  horizontal: 16, vertical: 14),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? _gold
-                                    : const Color(0xFF214238),
-                                borderRadius: BorderRadius.circular(12),
-                                border: Border.all(
-                                    color: isSelected ? _gold : Colors.white24,
-                                    width: 1.2),
-                              ),
-                              child: Text(
-                                _modeLabel(mode),
-                                style: TextStyle(
-                                  color: isSelected
-                                      ? const Color(0xFF102A23)
-                                      : Colors.white,
-                                  fontWeight: isSelected
-                                      ? FontWeight.bold
-                                      : FontWeight.normal,
-                                  fontSize: 16,
-                                ),
-                              ),
-                            ),
-                          );
-                        }).toList(),
-                      ),
-                      const SizedBox(height: 16),
-
                       // Seats
                       Text(
-                        'வீரர்கள் / Seats ($requiredCount players)',
+                        'வீரர்கள் / Seats ($requiredCount players • ${_selectedMode.formationLabel})',
                         style: const TextStyle(
                             color: Colors.white70, fontSize: 16),
                       ),
@@ -548,13 +492,9 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                         itemCount: requiredCount,
                         itemBuilder: (context, index) {
                           final assigned = _seatAssignments[index];
-                          final seatColors = [
-                            const Color(0xFFC62828),
-                            const Color(0xFF1565C0),
-                            const Color(0xFF2E7D32),
-                            const Color(0xFF7B1FA2),
-                          ];
-                          final seatColor = seatColors[index % 4];
+                          final teamId = index % _selectedMode.teamCount;
+                          final teamArm = _selectedMode.teamArms[teamId];
+                          final seatColor = _teamSeatColor(teamArm);
 
                           final assignedIds = _seatAssignments.values
                               .where((p) => p != null)
@@ -574,8 +514,8 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                               color: const Color(0xFF214238),
                               borderRadius: BorderRadius.circular(12),
                               border: Border.all(
-                                  color: seatColor.withValues(alpha: 0.5),
-                                  width: 1.2),
+                                  color: seatColor.withValues(alpha: 0.65),
+                                  width: 1.4),
                             ),
                             child: Row(
                               children: [
@@ -586,11 +526,27 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                                         color: seatColor,
                                         shape: BoxShape.circle)),
                                 const SizedBox(width: 10),
-                                Text('Player ${index + 1}',
-                                    style: const TextStyle(
-                                        color: Colors.white,
-                                        fontWeight: FontWeight.bold,
-                                        fontSize: 16)),
+                                Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text('Player ${index + 1}',
+                                        style: const TextStyle(
+                                            color: Colors.white,
+                                            fontWeight: FontWeight.bold,
+                                            fontSize: 16)),
+                                    if (_selectedMode.isTeamMode)
+                                      Text(
+                                        'அணி ${teamId + 1} / Team ${teamId + 1}',
+                                        style: TextStyle(
+                                          color: Color.lerp(
+                                              seatColor, Colors.white, 0.45),
+                                          fontSize: 13,
+                                          fontWeight: FontWeight.w600,
+                                        ),
+                                      ),
+                                  ],
+                                ),
                                 const SizedBox(width: 8),
                                 Expanded(
                                   child: Align(
@@ -605,8 +561,11 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                                                 color: Colors.white38,
                                                 fontSize: 16)),
                                         dropdownColor: const Color(0xFF193B31),
-                                        style: const TextStyle(
-                                            color: Colors.white, fontSize: 16),
+                                        style: DefaultTextStyle.of(context)
+                                            .style
+                                            .copyWith(
+                                                color: Colors.white,
+                                                fontSize: 16),
                                         onChanged: (p) => setState(
                                             () => _seatAssignments[index] = p),
                                         items: availableProfiles.map((p) {
@@ -667,6 +626,133 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
           ),
         ),
       ),
+    );
+  }
+
+  Color _teamSeatColor(int armIndex) {
+    const colors = [
+      Color(0xFFC62828), // Red
+      Color(0xFF1565C0), // Blue
+      Color(0xFF2E7D32), // Green
+      Color(0xFF7B1FA2), // Purple
+    ];
+    return colors[armIndex % colors.length];
+  }
+
+  Widget _buildPlayerAndTeamSelector() {
+    final currentCount = _selectedMode.playerCount;
+    final availableModes = GameModeX.modesForPlayerCount(currentCount);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'வீரர்கள் எண்ணிக்கை / Players',
+          style: TextStyle(fontSize: 18, color: Color(0xFFF5EEDD)),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: GameModeX.supportedPlayerCounts.map((count) {
+            final selected = count == currentCount;
+            return ChoiceChip(
+              key: ValueKey('player-count-$count'),
+              selected: selected,
+              onSelected: (_) {
+                setState(() {
+                  _selectedMode = GameModeX.modesForPlayerCount(count).first;
+                  _resetSeatAssignments();
+                });
+              },
+              selectedColor: _gold,
+              checkmarkColor: const Color(0xFF102A23),
+              backgroundColor: const Color(0xFF214238),
+              side: BorderSide(
+                color: selected ? _gold : const Color(0xFF456252),
+                width: selected ? 1.6 : 1.0,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              label: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+                child: Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 18,
+                    fontWeight: FontWeight.bold,
+                    color: selected
+                        ? const Color(0xFF102A23)
+                        : const Color(0xFFF5EEDD),
+                  ),
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+        const SizedBox(height: 16),
+        const Text(
+          'அணி அமைப்பு / Team Setup',
+          style: TextStyle(fontSize: 18, color: Color(0xFFF5EEDD)),
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 10,
+          runSpacing: 10,
+          children: availableModes.map((mode) {
+            final selected = mode == _selectedMode;
+            return ChoiceChip(
+              key: ValueKey('team-mode-${mode.name}'),
+              selected: selected,
+              onSelected: (_) {
+                setState(() {
+                  _selectedMode = mode;
+                  _resetSeatAssignments();
+                });
+              },
+              selectedColor: const Color(0xFF526A50),
+              checkmarkColor: const Color(0xFFF5EEDD),
+              backgroundColor: const Color(0xFF214238),
+              side: BorderSide(
+                color: selected ? _gold : const Color(0xFF456252),
+                width: selected ? 1.6 : 1.0,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(14),
+              ),
+              label: Padding(
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      mode.isTeamMode
+                          ? '${mode.teamCount} அணிகள் × ${mode.playersPerTeam}'
+                          : 'தனி நபர்',
+                      style: const TextStyle(
+                        fontSize: 16,
+                        color: Color(0xFFF5EEDD),
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    Text(
+                      mode.formationLabel,
+                      style: const TextStyle(
+                        fontSize: 14,
+                        color: Color(0xFFB8C7BE),
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            );
+          }).toList(),
+        ),
+      ],
     );
   }
 

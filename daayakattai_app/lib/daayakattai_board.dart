@@ -215,11 +215,11 @@ class DaayakattaiBoardPainter extends CustomPainter {
 
   static String _computePieceSnapshot(DaayakattaiGame game) {
     final buf = StringBuffer();
-    for (final p in game.players) {
+    for (final team in game.teams) {
       buf
-        ..write(p.id)
-        ..write(p.hasVettu ? 'V:' : ':');
-      for (final c in p.pieces) {
+        ..write(team.teamId)
+        ..write(team.hasVettu ? 'V:' : ':');
+      for (final c in team.pieces) {
         buf
           ..write(c.state.index)
           ..write(',')
@@ -372,9 +372,9 @@ class DaayakattaiBoardPainter extends CustomPainter {
     final pipR = math.max(2.8, cellW * 0.14);
 
     for (int arm = 0; arm < 4; arm++) {
-      final finished = game.players
-          .where((p) => p.armIndex % 4 == arm)
-          .expand((p) => p.pieces)
+      final finished = game.teams
+          .where((t) => t.armIndex % 4 == arm)
+          .expand((t) => t.pieces)
           .where((c) => c.state == PieceState.finished)
           .toList();
       if (finished.isEmpty) continue;
@@ -978,8 +978,11 @@ class DaayakattaiBoardPainter extends CustomPainter {
     // Group pieces by cell center for stacking
     final Map<Offset, List<MapEntry<String, Piece>>> piecesByCell = {};
 
-    for (final player in game.players) {
-      for (final piece in player.pieces) {
+    for (final team in game.teams) {
+      final player = team.teamId == game.currentPlayer.teamId
+          ? game.currentPlayer
+          : team.captain;
+      for (final piece in team.pieces) {
         final key = '${player.id}-${piece.id}';
         Offset center;
         if (piece.state == PieceState.home) {
@@ -1572,22 +1575,8 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
   }
 
   String _modeLabel(GameMode mode) {
-    switch (mode) {
-      case GameMode.twoPlayer:
-        return '2 Players';
-      case GameMode.threePlayer:
-        return '3 Players';
-      case GameMode.fourPlayer:
-        return '4 Players';
-      case GameMode.fourPlayerTeams:
-        return '4 Players (2v2)';
-      case GameMode.sixPlayerTeams:
-        return '6 Players (3v2)';
-      case GameMode.eightPlayerTeams:
-        return '8 Players (4v2)';
-      case GameMode.twelvePlayerTeams:
-        return '12 Players (4v3)';
-    }
+    if (!mode.isTeamMode) return '${mode.playerCount} Players';
+    return '${mode.playerCount} Players (${mode.formationLabel})';
   }
 
   @override
@@ -3022,13 +3011,14 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
           nextLegalDest.add(dest);
           if (!Board.malaiCells.contains(dest)) {
             final oppByTeam = <int, int>{};
-            for (final other in _game.players) {
-              if (other.teamId == player.teamId) continue;
-              for (final op in other.pieces) {
+            for (final otherTeam in _game.teams) {
+              if (otherTeam.teamId == player.teamId) continue;
+              for (final op in otherTeam.pieces) {
                 if ((op.state == PieceState.outer ||
                         op.state == PieceState.inner) &&
                     op.coordinate == dest) {
-                  oppByTeam[other.teamId] = (oppByTeam[other.teamId] ?? 0) + 1;
+                  oppByTeam[otherTeam.teamId] =
+                      (oppByTeam[otherTeam.teamId] ?? 0) + 1;
                 }
               }
             }

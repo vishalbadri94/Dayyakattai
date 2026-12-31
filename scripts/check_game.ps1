@@ -35,6 +35,7 @@ try {
       'player_identity_test', 'invitation_flow_test', 'startup_navigation_test',
       'redesign_flow_test', 'automatic_turn_flow_test', 'exact_finish_selection_test',
       'confirmed_rules_test', 'dice_stick_test', 'daayakattai_ui_integration_test',
+      'team_modes_and_shared_pool_test',
       'daayakattai_engine_test', 'daayakattai_motion_rules_test', 'daayakattai_storage_test',
       'daayakattai_single_player_e2e_test', 'daayakattai_e2e_stress_test'
     ) | ForEach-Object { "test/$_.dart" }

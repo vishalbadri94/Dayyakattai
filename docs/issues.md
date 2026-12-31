@@ -10,7 +10,7 @@ Central backlog of known defects, quality gaps, missing features, and security i
 |---|---:|---|
 | P0 | 4 | Real online multiplayer, server-validated invitations, mobile/HTTPS targets, live voice |
 | P1 | 5 | Graphics quality (Phase 1 done), compact roll-sticks layout (improved), performance, audio/haptics (partial), device playtest (`ISS-007` fixed) |
-| P2 | 6 | Team rules decision, save/resume, board refactor, NPC AI, outdated docs/clutter, Git token security |
+| P2 | 5 | Save/resume, board refactor, NPC AI, outdated docs/clutter, Git token security (`ISS-011` fixed) |
 
 ---
 
@@ -94,11 +94,10 @@ Central backlog of known defects, quality gaps, missing features, and security i
 ## P2 — Rules, Features, Code Health & Security
 
 ### ISS-011 — Unresolved team piece-allocation rule
-- **Status:** Open
-- **Area:** Product / Rules
-- **Location:** `docs/game_brief.md`
-- **Problem:** Setup offers 4 or 6 pieces, currently allocated *per player*. Whether team play should instead use a shared per-team piece total needs a product decision before modifying the engine.
-- **Acceptance criteria:** Explicit decision recorded in `docs/game_brief.md`; engine and setup UI updated (with tests) if changed.
+- **Status:** Fixed (automated + screenshot verified — PR `#4`)
+- **Area:** Product / Rules / Setup UI
+- **Location:** `docs/game_brief.md`, `daayakattai_app/lib/daayakattai_engine.dart`, `daayakattai_app/lib/services/npc_player_service.dart`, `daayakattai_app/lib/daayakattai_board.dart`, `daayakattai_app/lib/screens/game_setup_screen.dart`, `daayakattai_app/test/team_modes_and_shared_pool_test.dart`
+- **Done:** Product decision confirmed and implemented: **shared team coin pool** (`4` or `6` coins per team) via `TeamState` (teammates share `pieces`, `hasVettu`, and `allFinished`, rolling in clockwise interleaved order), plus player count & team-up selector across `2, 3, 4, 6, 8, 9, 10, 12` players (12 `GameMode` formations). Updated `NpcPlayerService`, `DaayakattaiBoard`, `RoomLobbyScreen`, and `GameSetupScreen` (two-line bilingual team chips, dark checkmark contrast, team badges on Custom Match seat rows). Updated `docs/game_brief.md` via DeepSeek (`deepseek-flash`), added `team_modes_and_shared_pool_test.dart` (scaffolded via DeepSeek Flash and aligned to engine API), and verified **123 / 123** tests + high-res captures (`redesign_setup_{412,413,1440}.png`, `redesign_team6_412.png`).
 
 ### ISS-012 — No mid-match save/resume persistence for local games
 - **Status:** Open

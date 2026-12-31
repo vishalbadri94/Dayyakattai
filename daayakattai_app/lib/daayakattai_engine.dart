@@ -16,23 +16,104 @@ enum GameMode {
   fourPlayer,
   fourPlayerTeams,
   sixPlayerTeams,
+  sixPlayerTwoTeams,
   eightPlayerTeams,
+  eightPlayerTwoTeams,
+  ninePlayerTeams,
+  tenPlayerTeams,
   twelvePlayerTeams,
+  twelvePlayerThreeTeams,
 }
 
 extension GameModeX on GameMode {
-  bool get isTeamMode {
+  static const List<int> supportedPlayerCounts = [2, 3, 4, 6, 8, 9, 10, 12];
+
+  static List<GameMode> modesForPlayerCount(int count) {
+    switch (count) {
+      case 2:
+        return const [GameMode.twoPlayer];
+      case 3:
+        return const [GameMode.threePlayer];
+      case 4:
+        return const [GameMode.fourPlayer, GameMode.fourPlayerTeams];
+      case 6:
+        return const [GameMode.sixPlayerTeams, GameMode.sixPlayerTwoTeams];
+      case 8:
+        return const [GameMode.eightPlayerTeams, GameMode.eightPlayerTwoTeams];
+      case 9:
+        return const [GameMode.ninePlayerTeams];
+      case 10:
+        return const [GameMode.tenPlayerTeams];
+      case 12:
+        return const [
+          GameMode.twelvePlayerTeams,
+          GameMode.twelvePlayerThreeTeams,
+        ];
+      default:
+        return const [GameMode.fourPlayer];
+    }
+  }
+
+  int get playerCount {
     switch (this) {
+      case GameMode.twoPlayer:
+        return 2;
+      case GameMode.threePlayer:
+        return 3;
+      case GameMode.fourPlayer:
       case GameMode.fourPlayerTeams:
+        return 4;
       case GameMode.sixPlayerTeams:
+      case GameMode.sixPlayerTwoTeams:
+        return 6;
+      case GameMode.eightPlayerTeams:
+      case GameMode.eightPlayerTwoTeams:
+        return 8;
+      case GameMode.ninePlayerTeams:
+        return 9;
+      case GameMode.tenPlayerTeams:
+        return 10;
+      case GameMode.twelvePlayerTeams:
+      case GameMode.twelvePlayerThreeTeams:
+        return 12;
+    }
+  }
+
+  int get teamCount {
+    switch (this) {
+      case GameMode.twoPlayer:
+      case GameMode.fourPlayerTeams:
+      case GameMode.sixPlayerTwoTeams:
+      case GameMode.eightPlayerTwoTeams:
+      case GameMode.tenPlayerTeams:
+        return 2;
+      case GameMode.threePlayer:
+      case GameMode.sixPlayerTeams:
+      case GameMode.ninePlayerTeams:
+      case GameMode.twelvePlayerThreeTeams:
+        return 3;
+      case GameMode.fourPlayer:
       case GameMode.eightPlayerTeams:
       case GameMode.twelvePlayerTeams:
-        return true;
-      case GameMode.twoPlayer:
-      case GameMode.threePlayer:
-      case GameMode.fourPlayer:
-        return false;
+        return 4;
     }
+  }
+
+  int get playersPerTeam => playerCount ~/ teamCount;
+
+  bool get isTeamMode => playersPerTeam > 1;
+
+  List<int> get teamArms =>
+      teamCount == 2 ? const [0, 2] : List.generate(teamCount, (i) => i);
+
+  String get formationLabel {
+    if (!isTeamMode) return 'Individual';
+    return '$teamCount Teams × $playersPerTeam';
+  }
+
+  String get formationLabelTa {
+    if (!isTeamMode) return 'தனி நபர் / Individual';
+    return '$teamCount அணிகள் × $playersPerTeam / $teamCount Teams × $playersPerTeam';
   }
 }
 
@@ -473,6 +554,23 @@ class Piece {
   String toString() => 'Piece($id, player=${owner.id}, step=$_pathStep, state=$_state)';
 }
 
+class TeamState {
+  final int teamId;
+  final int armIndex;
+  bool hasVettu = false;
+  late final Player captain;
+  late final List<Piece> pieces;
+
+  TeamState(this.teamId, this.armIndex);
+
+  bool get allFinished =>
+      pieces.every((piece) => piece.state == PieceState.finished);
+
+  @override
+  String toString() =>
+      'TeamState($teamId, arm=$armIndex, hasVettu=$hasVettu, coins=${pieces.length})';
+}
+
 class Player {
   final int id;
   final int teamId;
@@ -480,26 +578,36 @@ class Player {
   final int startOuterIndex;
   final List<BoardCoordinate> innerPath;
   final List<BoardCoordinate> fullPath;
-
-  bool hasVettu = false;
-  late final List<Piece> pieces;
+  late final TeamState team;
 
   Player(
     this.id,
     this.teamId,
     this.armIndex, {
     int coinsPerPlayer = 4,
+    TeamState? team,
   })  : startOuterIndex = Board.startOuterIndices[armIndex % 4],
         innerPath = Board.innerPaths[armIndex % 4],
         fullPath = Board.playerFullPaths[armIndex % 4] {
-    pieces = List.generate(coinsPerPlayer, (index) => Piece(index, this));
+    if (team != null) {
+      this.team = team;
+    } else {
+      final ownTeam = TeamState(teamId, armIndex)..captain = this;
+      ownTeam.pieces =
+          List.generate(coinsPerPlayer, (index) => Piece(index, this));
+      this.team = ownTeam;
+    }
   }
+
+  bool get hasVettu => team.hasVettu;
+  set hasVettu(bool value) => team.hasVettu = value;
+
+  List<Piece> get pieces => team.pieces;
 
   BoardCoordinate get startGateCoordinate => fullPath[0];
   BoardCoordinate get endGateCoordinate => fullPath[66];
 
-  bool get allFinished =>
-      pieces.every((piece) => piece.state == PieceState.finished);
+  bool get allFinished => team.allFinished;
 
   @override
   String toString() => 'Player($id, team=$teamId, hasVettu=$hasVettu)';
@@ -574,8 +682,10 @@ class TurnResult {
 class DaayakattaiGame {
   final GameMode mode;
   final int coinsPerPlayer;
+  int get coinsPerTeam => coinsPerPlayer;
   final Dice _dice;
-  final List<Player> _players;
+  late final List<TeamState> _teams;
+  late final List<Player> _players;
   final List<DiceRoll> _pendingRolls = [];
   int _currentPlayerIndex = 0;
   int? _winningTeamId;
@@ -589,80 +699,32 @@ class DaayakattaiGame {
   DaayakattaiGame({
     this.mode = GameMode.fourPlayerTeams,
     int coinsPerPlayer = 4,
+    int? coinsPerTeam,
     Random? random,
-  })  : coinsPerPlayer = coinsPerPlayer.clamp(4, 6),
-        _dice = Dice(random: random),
-        _players = _createPlayers(mode, coinsPerPlayer.clamp(4, 6));
-
-  static List<Player> _createPlayers(GameMode mode, int coinsPerPlayer) {
-    Player make(int id, int teamId, int armIndex) => Player(
-          id,
-          teamId,
-          armIndex,
-          coinsPerPlayer: coinsPerPlayer,
-        );
-
-    switch (mode) {
-      case GameMode.twoPlayer:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 2),
-        ];
-      case GameMode.threePlayer:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 2, 2),
-        ];
-      case GameMode.fourPlayer:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 2, 2),
-          make(3, 3, 3),
-        ];
-      case GameMode.fourPlayerTeams:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 0, 2),
-          make(3, 1, 3),
-        ];
-      case GameMode.sixPlayerTeams:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 2, 2),
-          make(3, 0, 0),
-          make(4, 1, 1),
-          make(5, 2, 2),
-        ];
-      case GameMode.eightPlayerTeams:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 2, 2),
-          make(3, 3, 3),
-          make(4, 0, 0),
-          make(5, 1, 1),
-          make(6, 2, 2),
-          make(7, 3, 3),
-        ];
-      case GameMode.twelvePlayerTeams:
-        return [
-          make(0, 0, 0),
-          make(1, 1, 1),
-          make(2, 2, 2),
-          make(3, 3, 3),
-          make(4, 0, 0),
-          make(5, 1, 1),
-          make(6, 2, 2),
-          make(7, 3, 3),
-          make(8, 0, 0),
-          make(9, 1, 1),
-          make(10, 2, 2),
-          make(11, 3, 3),
-        ];
+  })  : coinsPerPlayer = (coinsPerTeam ?? coinsPerPlayer).clamp(4, 6),
+        _dice = Dice(random: random) {
+    final coins = this.coinsPerPlayer;
+    final teamArms = mode.teamArms;
+    _teams = List.generate(
+      mode.teamCount,
+      (teamId) => TeamState(teamId, teamArms[teamId]),
+    );
+    _players = [];
+    for (int id = 0; id < mode.playerCount; id++) {
+      final teamId = id % mode.teamCount;
+      final team = _teams[teamId];
+      final player = Player(
+        id,
+        teamId,
+        team.armIndex,
+        coinsPerPlayer: coins,
+        team: team,
+      );
+      if (id < mode.teamCount) {
+        team.captain = player;
+        team.pieces = List.generate(coins, (index) => Piece(index, player));
+      }
+      _players.add(player);
     }
   }
 
@@ -675,6 +737,7 @@ class DaayakattaiGame {
 
   bool get casualDeployMode => false;
 
+  List<TeamState> get teams => List.unmodifiable(_teams);
   List<Player> get players => List.unmodifiable(_players);
   int get currentPlayerIndex => _currentPlayerIndex;
   Player get currentPlayer => _players[_currentPlayerIndex];
@@ -907,10 +970,10 @@ class DaayakattaiGame {
     int opponentPiecesCount = 0;
     int teammatePiecesCount = 0;
 
-    for (final player in _players) {
-      for (final piece in player.pieces) {
+    for (final team in _teams) {
+      for (final piece in team.pieces) {
         if (piece.coordinate == coord) {
-          if (player.teamId == mover.teamId) {
+          if (team.teamId == mover.teamId) {
             teammatePiecesCount++;
           } else {
             opponentPiecesCount++;
@@ -996,9 +1059,9 @@ class DaayakattaiGame {
     // Capture on active board squares
     final landingCoord = piece.coordinate;
     if (landingCoord != null && !Board.isMalai(landingCoord)) {
-      for (final otherPlayer in _players) {
-        if (otherPlayer.teamId == player.teamId) continue;
-        for (final otherPiece in otherPlayer.pieces) {
+      for (final otherTeam in _teams) {
+        if (otherTeam.teamId == player.teamId) continue;
+        for (final otherPiece in otherTeam.pieces) {
           if (otherPiece.state != PieceState.home &&
               otherPiece.state != PieceState.finished &&
               otherPiece.coordinate == landingCoord) {
@@ -1083,9 +1146,8 @@ class DaayakattaiGame {
     // Teams win together. The first individual finisher can belong to the
     // losing team, so individual rankings must never choose a team winner.
     if (mode.isTeamMode) {
-      for (final teamId in _players.map((p) => p.teamId).toSet()) {
-        final teamPlayers = _players.where((p) => p.teamId == teamId);
-        if (teamPlayers.every((p) => p.allFinished)) return teamId;
+      for (final team in _teams) {
+        if (team.allFinished) return team.teamId;
       }
       return null;
     }
