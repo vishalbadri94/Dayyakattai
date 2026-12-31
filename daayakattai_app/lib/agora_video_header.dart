@@ -1,8 +1,8 @@
 // agora_video_header.dart
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:agora_rtc_engine/agora_rtc_engine.dart';
+import 'package:flutter/foundation.dart' show debugPrint, kIsWeb;
 import 'package:flutter/material.dart';
 import 'package:permission_handler/permission_handler.dart';
 
@@ -144,6 +144,11 @@ class _AgoraVideoHeaderState extends State<AgoraVideoHeader>
   }
 
   Future<bool> _requestPermissions() async {
+    if (kIsWeb) {
+      // On web, the browser handles permissions via getUserMedia when Agora
+      // starts capturing. permission_handler is not supported on web.
+      return true;
+    }
     final camera = await Permission.camera.request();
     final mic = await Permission.microphone.request();
     return camera.isGranted && mic.isGranted;
@@ -248,80 +253,76 @@ class _AgoraVideoHeaderState extends State<AgoraVideoHeader>
     return SafeArea(
       child: LayoutBuilder(
         builder: (context, constraints) {
-          final w = constraints.maxWidth;
-          final h = constraints.maxHeight;
-          final boardSize = math.min(w, h) * 0.90;
-
           return Stack(
             clipBehavior: Clip.none,
             children: [
-              // The actual game board (passed as child) or fallback mock board
-              Center(
-                child: Container(
-                  width: boardSize,
-                  height: boardSize,
-                  child: widget.child ?? Container(
-                    decoration: BoxDecoration(
-                      color: const Color(0xFF4E342E),
-                      borderRadius: BorderRadius.circular(24),
-                      border: Border.all(color: Colors.white24),
-                      boxShadow: const [
-                        BoxShadow(
-                          color: Colors.black38,
-                          blurRadius: 12,
-                          offset: Offset(0, 4),
+              // The actual game board fills the entire available area
+              Positioned.fill(
+                child: widget.child ??
+                    Container(
+                      decoration: BoxDecoration(
+                        color: const Color(0xFF4E342E),
+                        borderRadius: BorderRadius.circular(24),
+                        border: Border.all(color: Colors.white24),
+                        boxShadow: const [
+                          BoxShadow(
+                            color: Colors.black38,
+                            blurRadius: 12,
+                            offset: Offset(0, 4),
+                          ),
+                        ],
+                      ),
+                      alignment: Alignment.center,
+                      child: const Text(
+                        'BOARD',
+                        style: TextStyle(
+                          color: Colors.white54,
+                          fontSize: 18,
+                          fontWeight: FontWeight.bold,
+                          letterSpacing: 2,
                         ),
-                      ],
-                    ),
-                    alignment: Alignment.center,
-                    child: const Text(
-                      'BOARD',
-                      style: TextStyle(
-                        color: Colors.white54,
-                        fontSize: 18,
-                        fontWeight: FontWeight.bold,
-                        letterSpacing: 2,
                       ),
                     ),
-                  ),
+              ),
+
+              // Corner video bubbles only when Agora is active or slots assigned
+              if (widget.appId.isNotEmpty || _slotUids.any((uid) => uid != null && uid != widget.localUid)) ...[
+                // Top-left remote seat.
+                Positioned(
+                  left: 6,
+                  top: 6,
+                  child: _buildBubble(_slotUids[0], isLocal: false),
                 ),
-              ),
 
-              // Top-left remote seat.
-              Positioned(
-                left: 8,
-                top: 8,
-                child: _buildBubble(_slotUids[0], isLocal: false),
-              ),
+                // Top-right remote seat.
+                Positioned(
+                  right: 6,
+                  top: 6,
+                  child: _buildBubble(_slotUids[1], isLocal: false),
+                ),
 
-              // Top-right remote seat.
-              Positioned(
-                right: 8,
-                top: 8,
-                child: _buildBubble(_slotUids[1], isLocal: false),
-              ),
+                // Bottom-left remote seat.
+                Positioned(
+                  left: 6,
+                  bottom: 110, // Positioned above bottom controls
+                  child: _buildBubble(_slotUids[2], isLocal: false),
+                ),
 
-              // Bottom-left remote seat.
-              Positioned(
-                left: 8,
-                bottom: 8,
-                child: _buildBubble(_slotUids[2], isLocal: false),
-              ),
+                // Bottom-right is the local player.
+                Positioned(
+                  right: 6,
+                  bottom: 110, // Positioned above bottom controls
+                  child: _buildBubble(_slotUids[3], isLocal: true),
+                ),
 
-              // Bottom-right is the local player.
-              Positioned(
-                right: 8,
-                bottom: 8,
-                child: _buildBubble(_slotUids[3], isLocal: true),
-              ),
-
-              // Mute / camera controls.
-              Positioned(
-                left: 0,
-                right: 0,
-                bottom: 12,
-                child: Center(child: _buildControls()),
-              ),
+                // Mute / camera controls placed unobtrusively at top center
+                Positioned(
+                  top: 6,
+                  left: 0,
+                  right: 0,
+                  child: Center(child: _buildControls()),
+                ),
+              ],
             ],
           );
         },

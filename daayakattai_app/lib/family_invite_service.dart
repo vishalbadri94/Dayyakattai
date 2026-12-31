@@ -1,3 +1,5 @@
+import 'services/game_invitation.dart';
+import 'services/game_invitation_sharing.dart';
 import 'dart:async';
 import 'dart:convert';
 
@@ -46,8 +48,6 @@ class FamilyInviteService {
   StreamSubscription<Uri>? _linkSubscription;
 
   static const String _profileStorageKey = 'dhayam_delegated_profile';
-  static const String _defaultHost = 'dhayam.app';
-  static const String _joinPath = '/join';
 
   // ---------------------------------------------------------------------
   // Invite generation & WhatsApp sharing
@@ -57,19 +57,14 @@ class FamilyInviteService {
   ///
   /// Example:
   /// `https://dhayam.app/join?room=ROOM_ID`
-  String buildInviteLink(String roomId) {
-    return Uri(
-      scheme: 'https',
-      host: _defaultHost,
-      path: _joinPath,
-      queryParameters: {'room': roomId},
-    ).toString();
-  }
+  String buildInviteLink(String roomId,
+          {String? playerId, String? playerName}) =>
+      GameInvitationSharing.link(GameInvitation(
+          roomId: roomId, playerId: playerId, playerName: playerName));
 
   String _inviteMessage(String roomId, String? inviterName) {
-    final who = (inviterName == null || inviterName.isEmpty)
-        ? 'Thatha'
-        : inviterName;
+    final who =
+        (inviterName == null || inviterName.isEmpty) ? 'Thatha' : inviterName;
     return 'Namaste! $who is inviting you to play Daayakattai with video: ${buildInviteLink(roomId)}';
   }
 
@@ -85,7 +80,8 @@ class FamilyInviteService {
     final encoded = Uri.encodeComponent(message);
 
     final whatsappUri = Uri.parse('whatsapp://send?text=$encoded');
-    final webWhatsappUri = Uri.parse('https://api.whatsapp.com/send?text=$encoded');
+    final webWhatsappUri =
+        Uri.parse('https://api.whatsapp.com/send?text=$encoded');
 
     try {
       final launched = await launchUrl(
@@ -159,18 +155,7 @@ class FamilyInviteService {
     }
   }
 
-  String? _roomIdFromUri(Uri uri) {
-    final isUniversalLink =
-        uri.scheme == 'https' && uri.host == _defaultHost && uri.path == _joinPath;
-    final isCustomScheme =
-        uri.scheme == 'dhayam' && uri.path == _joinPath;
-
-    if (isUniversalLink || isCustomScheme) {
-      return uri.queryParameters['room'];
-    }
-
-    return null;
-  }
+  String? _roomIdFromUri(Uri uri) => GameInvitation.tryParse(uri)?.roomId;
 
   Future<Uri?> _getInitialLinkSafely() async {
     try {

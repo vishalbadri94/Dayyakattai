@@ -1,0 +1,77 @@
+{
+  "scope": "local four-player browser QA, no multiplayer",
+  "performance": [
+    {
+      "width": 412,
+      "frames": 134,
+      "median_frame_ms": 16.699999999999818,
+      "p95_frame_ms": 33.59999999999991,
+      "max_frame_ms": 649.8000000000002,
+      "frames_over_50ms": 4,
+      "long_tasks_ms": [
+        191,
+        619,
+        142,
+        64
+      ],
+      "runtime_errors": [],
+      "phase": "cold first roll"
+    },
+    {
+      "width": 412,
+      "phase": "warm second roll",
+      "frames": 191,
+      "median_frame_ms": 16.699999999999818,
+      "p95_frame_ms": 17.399999999999636,
+      "max_frame_ms": 66.39999999999964,
+      "frames_over_50ms": 2,
+      "long_tasks_ms": [
+        52,
+        54
+      ],
+      "runtime_errors": []
+    },
+    {
+      "width": 1280,
+      "frames": 185,
+      "median_frame_ms": 16.699999999999818,
+      "p95_frame_ms": 18,
+      "max_frame_ms": 83.19999999999982,
+      "frames_over_50ms": 4,
+      "long_tasks_ms": [
+        78,
+        52,
+        58
+      ],
+      "runtime_errors": [],
+      "phase": "cold first roll"
+    },
+    {
+      "width": 1280,
+      "phase": "warm second roll",
+      "frames": 197,
+      "median_frame_ms": 16.699999999999818,
+      "p95_frame_ms": 17.099999999999454,
+      "max_frame_ms": 33.29999999999927,
+      "frames_over_50ms": 0,
+      "long_tasks_ms": [],
+      "runtime_errors": []
+    }
+  ],
+  "full_game": {
+    "actions": 863,
+    "rolls": 442,
+    "moves": 384,
+    "automatic_passes": 37,
+    "rankings": [
+      0,
+      3,
+      1,
+      2
+    ],
+    "winner": 0,
+    "runtime_errors": [],
+    "timing": "Flutter animations at 20x speed via QA-only harness; real timers and user-control taps; not a performance measurement"
+  },
+  "junction_input": "Pointer click moved the intended coin from step 12 to 18; the gate coin remained at 0."
+}

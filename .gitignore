@@ -34,3 +34,9 @@ daayakattai_app/.flutter-plugins
 daayakattai_app/.flutter-plugins-dependencies
 daayakattai_app/build/
 daayakattai_app/pubspec.lock
+
+# Backups, debug captures, and scratch telemetry
+*.bak
+docs/captures/*_debug.png
+docs/captures/*_failed_*.png
+scripts/simulation_telemetry.json

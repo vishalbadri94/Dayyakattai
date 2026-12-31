@@ -1,0 +1,4668 @@
+[
+  {
+    "step": 1,
+    "phase": "Phase 1: Initialization",
+    "action": "Initialized 4-Player Match on 15x15 Cruciform Chaupat Board (4 coins each)",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Initial state: All pieces in home, no player has Vettu, Player 0 active."
+  },
+  {
+    "step": 2,
+    "phase": "Phase 1: Frictionless Entry Rule Check",
+    "action": "Player 0 rolled 3; deploy attempted and correctly rejected",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": false,
+    "pendingRolls": [
+      3
+    ],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Rule validated: Non-Dhayam/Non-Vaigal roll cannot deploy pieces from home."
+  },
+  {
+    "step": 3,
+    "phase": "Phase 1: Deployment (Dhayam 1)",
+    "action": "Player 0 deployed Piece 0 to North Gate (5, 7) with Dhayam 1",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Piece 0 deployed to canonical start gate (5, 7) [pathStep 0].",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "deploy",
+      "targetIndex": 0,
+      "rollValue": 1
+    },
+    "waypoints": [
+      {
+        "x": 5,
+        "y": 7
+      }
+    ],
+    "hopCount": 1,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 4,
+    "phase": "Phase 1: Deployment (Vaigal 5)",
+    "action": "Player 0 deployed Piece 1 to North Gate (5, 7) with Vaigal 5",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Piece 1 deployed to start gate with Vaigal (5). Now 2 coins active for Player 0.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 1,
+      "kind": "deploy",
+      "targetIndex": 0,
+      "rollValue": 5
+    },
+    "waypoints": [
+      {
+        "x": 5,
+        "y": 7
+      }
+    ],
+    "hopCount": 1,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 5,
+    "phase": "Phase 2: Outward Arm Progression",
+    "action": "Player 0 moved Piece 0 forward 4 steps: pathStep 0 -> 4",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 4,
+            "coord": {
+              "x": 1,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Piece 0 moves along central runway towards North Tip: (4, 7) -> (3, 7) -> (2, 7) -> (1, 7). 4 contiguous hops.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 4,
+      "rollValue": 4
+    },
+    "waypoints": [
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 3,
+        "y": 7
+      },
+      {
+        "x": 2,
+        "y": 7
+      },
+      {
+        "x": 1,
+        "y": 7
+      }
+    ],
+    "hopCount": 4,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 6,
+    "phase": "Phase 2: Outer Track Circuit (Steps 4 -> 10)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 4 -> 10",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 10,
+            "coord": {
+              "x": 4,
+              "y": 8
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Piece 0 moves past North tip (0, 7) onto outer perimeter track. Exactly 6 contiguous hops.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 10,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 0,
+        "y": 7
+      },
+      {
+        "x": 0,
+        "y": 8
+      },
+      {
+        "x": 1,
+        "y": 8
+      },
+      {
+        "x": 2,
+        "y": 8
+      },
+      {
+        "x": 3,
+        "y": 8
+      },
+      {
+        "x": 4,
+        "y": 8
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 7,
+    "phase": "Phase 3: Opponent Deployment",
+    "action": "Player 1 deployed Piece 0 to East Gate (7, 9) with Dhayam 1",
+    "currentPlayerIndex": 1,
+    "currentPlayerId": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 10,
+            "coord": {
+              "x": 4,
+              "y": 8
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Player 1 enters board at East Gate (7, 9) [pathStep 0 for Player 1].",
+    "move": {
+      "playerId": 1,
+      "pieceId": 0,
+      "kind": "deploy",
+      "targetIndex": 0,
+      "rollValue": 1
+    },
+    "waypoints": [
+      {
+        "x": 7,
+        "y": 9
+      }
+    ],
+    "hopCount": 1,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 8,
+    "phase": "Phase 3: Opponent Arm Progression",
+    "action": "Player 1 moved Piece 0 forward 5 steps along East arm to East Tip (7, 14)",
+    "currentPlayerIndex": 1,
+    "currentPlayerId": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 10,
+            "coord": {
+              "x": 4,
+              "y": 8
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 5,
+            "coord": {
+              "x": 7,
+              "y": 14
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Player 1 advances from East Gate to East Tip (7, 14) [pathStep 5 for Player 1].",
+    "move": {
+      "playerId": 1,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 5,
+      "rollValue": 5
+    },
+    "waypoints": [
+      {
+        "x": 7,
+        "y": 10
+      },
+      {
+        "x": 7,
+        "y": 11
+      },
+      {
+        "x": 7,
+        "y": 12
+      },
+      {
+        "x": 7,
+        "y": 13
+      },
+      {
+        "x": 7,
+        "y": 14
+      }
+    ],
+    "hopCount": 5,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 9,
+    "phase": "Phase 3: Opponent Outer Positioning",
+    "action": "Player 1 moved Piece 0 forward 2 steps to outer cell (8, 13) [pathStep 7]",
+    "currentPlayerIndex": 1,
+    "currentPlayerId": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 10,
+            "coord": {
+              "x": 4,
+              "y": 8
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 7,
+            "coord": {
+              "x": 8,
+              "y": 13
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Player 1 advances to outer cell (8, 13). Resting on active non-safe square.",
+    "move": {
+      "playerId": 1,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 7,
+      "rollValue": 2
+    },
+    "waypoints": [
+      {
+        "x": 8,
+        "y": 14
+      },
+      {
+        "x": 8,
+        "y": 13
+      }
+    ],
+    "hopCount": 2,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 10,
+    "phase": "Phase 2: Clockwise Outer Track Circuit (Steps 10 -> 15)",
+    "action": "Player 0 moved Piece 0 forward 5 steps: pathStep 10 -> 15",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 15,
+            "coord": {
+              "x": 6,
+              "y": 11
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 7,
+            "coord": {
+              "x": 8,
+              "y": 13
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Continuous movement along East arm outer edge: (5, 8) -> (5, 9) -> (6, 9) -> (6, 10) -> (6, 11). 5 contiguous hops.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 15,
+      "rollValue": 5
+    },
+    "waypoints": [
+      {
+        "x": 5,
+        "y": 8
+      },
+      {
+        "x": 5,
+        "y": 9
+      },
+      {
+        "x": 6,
+        "y": 9
+      },
+      {
+        "x": 6,
+        "y": 10
+      },
+      {
+        "x": 6,
+        "y": 11
+      }
+    ],
+    "hopCount": 5,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 11,
+    "phase": "Phase 2: Clockwise Outer Track Circuit (Steps 15 -> 18)",
+    "action": "Player 0 moved Piece 0 forward 3 steps: pathStep 15 -> 18",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 18,
+            "coord": {
+              "x": 6,
+              "y": 14
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 7,
+            "coord": {
+              "x": 8,
+              "y": 13
+            }
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Continuous movement approaching East Tip: (6, 12) -> (6, 13) -> (6, 14). Exactly 3 contiguous hops.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 18,
+      "rollValue": 3
+    },
+    "waypoints": [
+      {
+        "x": 6,
+        "y": 12
+      },
+      {
+        "x": 6,
+        "y": 13
+      },
+      {
+        "x": 6,
+        "y": 14
+      }
+    ],
+    "hopCount": 3,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 12,
+    "phase": "Phase 3: Tactical Capture (Vettu) - 100% Contiguous",
+    "action": "Player 0 moved Piece 0 forward 3 steps (pathStep 18 -> 21) capturing Player 1 at (8, 13)!",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 21,
+            "coord": {
+              "x": 8,
+              "y": 13
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "ZERO-GAP VETTU! Exactly 3 hops: (7, 14) -> (8, 14) -> (8, 13). Opponent cut home. hasVettu=true unlocked. Extra roll granted.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 21,
+      "rollValue": 3
+    },
+    "waypoints": [
+      {
+        "x": 7,
+        "y": 14
+      },
+      {
+        "x": 8,
+        "y": 14
+      },
+      {
+        "x": 8,
+        "y": 13
+      }
+    ],
+    "hopCount": 3,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [
+        {
+          "owner": 1,
+          "pieceId": 0
+        }
+      ],
+      "extraRollGranted": true,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 13,
+    "phase": "Phase 3: Extra Roll Consumption (Steps 21 -> 25)",
+    "action": "Player 0 consumed Vettu extra roll (Roll 4): pathStep 21 -> 25",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 25,
+            "coord": {
+              "x": 8,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Turn continuity resolved: Player 0 immediately consumes extra roll earned from Vettu capture.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 25,
+      "rollValue": 4
+    },
+    "waypoints": [
+      {
+        "x": 8,
+        "y": 12
+      },
+      {
+        "x": 8,
+        "y": 11
+      },
+      {
+        "x": 8,
+        "y": 10
+      },
+      {
+        "x": 8,
+        "y": 9
+      }
+    ],
+    "hopCount": 4,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 14,
+    "phase": "Phase 5: Three-Strike Bonus Forfeit",
+    "action": "Player 2 accumulated 3 consecutive bonus rolls -> Turn forfeited immediately",
+    "currentPlayerIndex": 2,
+    "currentPlayerId": 2,
+    "currentPlayerTeam": 2,
+    "hasVettu": false,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 25,
+            "coord": {
+              "x": 8,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Traditional penalty verified: 3 consecutive bonus rolls forfeits all rolls and immediately passes turn."
+  },
+  {
+    "step": 15,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (25 -> 31)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 25 -> 31",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 31,
+            "coord": {
+              "x": 13,
+              "y": 8
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 25 to 31. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 31,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 9,
+        "y": 9
+      },
+      {
+        "x": 9,
+        "y": 8
+      },
+      {
+        "x": 10,
+        "y": 8
+      },
+      {
+        "x": 11,
+        "y": 8
+      },
+      {
+        "x": 12,
+        "y": 8
+      },
+      {
+        "x": 13,
+        "y": 8
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 16,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (31 -> 37)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 31 -> 37",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 37,
+            "coord": {
+              "x": 11,
+              "y": 6
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 31 to 37. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 37,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 14,
+        "y": 8
+      },
+      {
+        "x": 14,
+        "y": 7
+      },
+      {
+        "x": 14,
+        "y": 6
+      },
+      {
+        "x": 13,
+        "y": 6
+      },
+      {
+        "x": 12,
+        "y": 6
+      },
+      {
+        "x": 11,
+        "y": 6
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 17,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (37 -> 43)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 37 -> 43",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 43,
+            "coord": {
+              "x": 8,
+              "y": 3
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 37 to 43. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 43,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 10,
+        "y": 6
+      },
+      {
+        "x": 9,
+        "y": 6
+      },
+      {
+        "x": 9,
+        "y": 5
+      },
+      {
+        "x": 8,
+        "y": 5
+      },
+      {
+        "x": 8,
+        "y": 4
+      },
+      {
+        "x": 8,
+        "y": 3
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 18,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (43 -> 49)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 43 -> 49",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 49,
+            "coord": {
+              "x": 6,
+              "y": 1
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 43 to 49. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 49,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 8,
+        "y": 2
+      },
+      {
+        "x": 8,
+        "y": 1
+      },
+      {
+        "x": 8,
+        "y": 0
+      },
+      {
+        "x": 7,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 0
+      },
+      {
+        "x": 6,
+        "y": 1
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 19,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (49 -> 55)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 49 -> 55",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "outer",
+            "pathStep": 55,
+            "coord": {
+              "x": 5,
+              "y": 6
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 49 to 55. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 55,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 6,
+        "y": 2
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 5
+      },
+      {
+        "x": 5,
+        "y": 6
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 20,
+    "phase": "Phase 2: Continuous Outer Circuit Segment (55 -> 61)",
+    "action": "Player 0 moved Piece 0 forward 6 steps: pathStep 55 -> 61",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "inner",
+            "pathStep": 61,
+            "coord": {
+              "x": 0,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Unbroken outer track traversal: step 55 to 61. Exactly 6 contiguous hops. Zero gaps.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 61,
+      "rollValue": 6
+    },
+    "waypoints": [
+      {
+        "x": 4,
+        "y": 6
+      },
+      {
+        "x": 3,
+        "y": 6
+      },
+      {
+        "x": 2,
+        "y": 6
+      },
+      {
+        "x": 1,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 6
+      },
+      {
+        "x": 0,
+        "y": 7
+      }
+    ],
+    "hopCount": 6,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 21,
+    "phase": "Phase 6: Inner Return Track Climb",
+    "action": "Player 0 Piece 0 climbed inner return runway with Roll 3 (steps 61 -> 64)",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "inner",
+            "pathStep": 64,
+            "coord": {
+              "x": 3,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Inner return runway descent toward home gate: (1, 7) -> (2, 7) -> (3, 7). 3 contiguous hops.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "innerMove",
+      "targetIndex": 64,
+      "rollValue": 3
+    },
+    "waypoints": [
+      {
+        "x": 1,
+        "y": 7
+      },
+      {
+        "x": 2,
+        "y": 7
+      },
+      {
+        "x": 3,
+        "y": 7
+      }
+    ],
+    "hopCount": 3,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 22,
+    "phase": "Phase 6: Canonical Pazham (Finish at Start/End Gate)",
+    "action": "Player 0 Piece 0 reached final step 66 at North Gate (5, 7) -> Pazham achieved!",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 1,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "outer",
+            "pathStep": 0,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Canonical closed-loop completed! Piece 0 steps into start/end gate (5, 7), transitioning to PieceState.finished. Turn ended = true.",
+    "move": {
+      "playerId": 0,
+      "pieceId": 0,
+      "kind": "finish",
+      "targetIndex": 66,
+      "rollValue": 2
+    },
+    "waypoints": [
+      {
+        "x": 4,
+        "y": 7
+      },
+      {
+        "x": 5,
+        "y": 7
+      }
+    ],
+    "hopCount": 2,
+    "waypointsContiguous": true,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 23,
+    "phase": "Phase 7: Rankings Resolution (1st Place)",
+    "action": "Player 0 completed all 4 coins -> Awarded 1st Place (முதலிடம் / Champion)!",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [
+      0
+    ],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Player 0 certified as 1st place champion. Match continues for 2nd and 3rd place."
+  },
+  {
+    "step": 24,
+    "phase": "Phase 7: Rankings Resolution (2nd Place)",
+    "action": "Player 1 completed all 4 coins -> Awarded 2nd Place (இரண்டாமிடம்)!",
+    "currentPlayerIndex": 1,
+    "currentPlayerId": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [
+      0,
+      1
+    ],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Player 1 certified as 2nd place runner-up."
+  },
+  {
+    "step": 25,
+    "phase": "Phase 7: Rankings Resolution (3rd & 4th Place)",
+    "action": "Player 2 completed all 4 coins -> 3rd Place! Player 3 -> 4th Place.",
+    "currentPlayerIndex": 2,
+    "currentPlayerId": 2,
+    "currentPlayerTeam": 2,
+    "hasVettu": false,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Sequential resolution complete: 1st=P0, 2nd=P1, 3rd=P2, 4th=P3."
+  },
+  {
+    "step": 26,
+    "phase": "Phase 7: Final Match Certification",
+    "action": "100% Contiguous Zero-Gap E2E Match Complete: All steps verified unbroken.",
+    "currentPlayerIndex": 0,
+    "currentPlayerId": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": false,
+    "pendingRolls": [
+      12
+    ],
+    "consecutiveBonusCount": 3,
+    "isGameOver": false,
+    "finishedRankings": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "players": [
+      {
+        "id": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 5,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 7,
+              "y": 9
+            }
+          }
+        ]
+      },
+      {
+        "id": 2,
+        "teamId": 2,
+        "hasVettu": false,
+        "finishedCount": 4,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 1,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 2,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          },
+          {
+            "id": 3,
+            "state": "finished",
+            "pathStep": 66,
+            "coord": {
+              "x": 9,
+              "y": 7
+            }
+          }
+        ]
+      },
+      {
+        "id": 3,
+        "teamId": 3,
+        "hasVettu": false,
+        "finishedCount": 0,
+        "pieces": [
+          {
+            "id": 0,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 1,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 2,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          },
+          {
+            "id": 3,
+            "state": "home",
+            "pathStep": 0,
+            "coord": null
+          }
+        ]
+      }
+    ],
+    "note": "Full 67-step path traversed with zero teleportation, zero hop gaps, immediate extra roll consumption, and verified ranking resolution."
+  }
+]

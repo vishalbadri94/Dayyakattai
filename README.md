@@ -77,7 +77,7 @@ Dayyakattai/
 The core is a strict, deterministic state machine in [`daayakattai_engine.dart`](daayakattai_app/lib/daayakattai_engine.dart):
 
 - **Upfront Rolling Phase** — Players roll all available moves first. Bonus numbers (`1`, `5`, `6`, `12`) grant extra rolls.
-- **Three-Strike Forfeit** — Rolling three consecutive bonus numbers cancels all accumulated moves for the turn and forfeits to the next player.
+- **Unlimited bonus rolls** — Rolls of `1`, `5`, `6`, and `12` grant another roll, with no consecutive-roll limit or forfeit.
 - **Jodu (Pairs) Blocking** — A single piece cannot capture or land on a cell occupied by an opponent's pair (2+ stacked pieces).
 - **Safe Gates (Malai)** — The cross positions (middle row/column) act as safe zones where multiple players coexist without capture.
 - **Vettu (Capture) Lock** — A piece must first capture an opponent to gain `hasVettu`; only then can it enter the inner track and finish.
@@ -123,7 +123,7 @@ flutter test
 
 | Test file | Coverage |
 |---|---|
-| `test/daayakattai_engine_test.dart` | Deploy rule (must roll 1), three-strike forfeit, Jodu pair blocking, Vettu gate lock |
+| `test/daayakattai_engine_test.dart` | Deploy rule (must roll 1), unlimited bonus rolls, Jodu pair blocking, Vettu gate lock |
 | `test/daayakattai_storage_test.dart` | Default mock profiles, profile CRUD, automatic career-stat updates when logging a match |
 
 The engine QA report in [`docs/deepseek_logic_test_report.md`](docs/deepseek_logic_test_report.md) documents 7 traced scenarios (6 PASS / 1 PARTIAL with notes).
@@ -162,3 +162,4 @@ See [`docs/next_steps.md`](docs/next_steps.md) for the full priority list. Highl
 
 - The `deepseek api` file contains a secret API key and is **gitignored** — do not commit it.
 - All game data (profiles, groups, matches, language) is stored locally via `flutter_secure_storage`; no backend or cloud database is required to play.
+

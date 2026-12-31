@@ -18,8 +18,8 @@ class RoomLobbyScreen extends StatefulWidget {
 }
 
 class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
-  static const Color _darkRed = Color(0xFF2B0A0A);
-  static const Color _gold = Color(0xFFD9A843);
+  static const Color _darkRed = Color(0xFF21483C);
+  static const Color _gold = Color(0xFFD8BB83);
   static const Color _ivory = Color(0xFFF1E4C4);
 
   late bool _isHost;
@@ -38,7 +38,12 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
   void initState() {
     super.initState();
     _isHost = widget.isHost;
-    _roomCode = widget.initialRoomCode ?? DaayakattaiShareService.generateChannelName();
+    _roomCode =
+        widget.initialRoomCode ?? DaayakattaiShareService.generateChannelName();
+    if (_isHost) {
+      _players.add('Host (You)');
+      _players.add('Family Guest');
+    }
   }
 
   @override
@@ -115,7 +120,8 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
       setState(() {
         _isJoining = false;
         _isReady = true;
-        _hostGameMode = '2 Player'; // Placeholder - would come from actual connection
+        _hostGameMode =
+            '2 Player'; // Placeholder - would come from actual connection
         _joinStatus = 'Connected!';
       });
     }
@@ -369,7 +375,9 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
             style: TextStyle(
               fontSize: 18,
               fontWeight: FontWeight.bold,
-              color: _players.length >= 2 ? _darkRed : _ivory.withValues(alpha: 0.5),
+              color: _players.length >= 2
+                  ? _darkRed
+                  : _ivory.withValues(alpha: 0.5),
             ),
           ),
         ),
@@ -617,6 +625,30 @@ class _RoomLobbyScreenState extends State<RoomLobbyScreen> {
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          ElevatedButton(
+            onPressed: () {
+              Navigator.pop(context, {
+                'channelName': _roomCodeController.text.toUpperCase().trim(),
+                'gameMode': GameMode.twoPlayer,
+              });
+            },
+            style: ElevatedButton.styleFrom(
+              backgroundColor: _gold,
+              foregroundColor: _darkRed,
+              padding: const EdgeInsets.symmetric(vertical: 16),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+            child: const Text(
+              'Enter Game Room',
+              style: TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.bold,
+              ),
+            ),
+          ),
         ],
       ],
     );
@@ -652,7 +684,7 @@ class _AnimatedDotsState extends State<_AnimatedDots>
     return AnimatedBuilder(
       animation: _controller,
       builder: (context, child) {
-        final dotCount = 3;
+        const dotCount = 3;
         final activeDot = (_controller.value * dotCount).floor() % dotCount;
         return Row(
           mainAxisSize: MainAxisSize.min,
@@ -664,7 +696,7 @@ class _AnimatedDotsState extends State<_AnimatedDots>
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
                 color: index == activeDot
-                    ? const Color(0xFFD9A843)
+                    ? const Color(0xFFD8BB83)
                     : const Color(0xFFF1E4C4).withValues(alpha: 0.3),
               ),
             );

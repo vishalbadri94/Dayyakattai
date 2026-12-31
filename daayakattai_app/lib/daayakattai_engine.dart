@@ -2,6 +2,12 @@ import 'dart:math';
 
 // ---------------------------------------------------------------------------
 // Daayakattai 15x15 Pure Dart Game Engine
+// Closed-Loop Trajectory Architecture:
+//   * Entry Point on 1 (Dhayam): Player's colored inner gate (circled Malai cross)
+//   * Outward Leg: Climbs outward along central runway to arm tip (5 steps)
+//   * Outer Circuit: Traverses 56-cell outer perimeter clockwise visiting all colors
+//   * Return Leg: Re-enters central runway and returns to the EXACT SAME starting square!
+//   * Finish: Reaching the starting square (index 66) completes the win (Pazham).
 // ---------------------------------------------------------------------------
 
 enum GameMode {
@@ -12,6 +18,22 @@ enum GameMode {
   sixPlayerTeams,
   eightPlayerTeams,
   twelvePlayerTeams,
+}
+
+extension GameModeX on GameMode {
+  bool get isTeamMode {
+    switch (this) {
+      case GameMode.fourPlayerTeams:
+      case GameMode.sixPlayerTeams:
+      case GameMode.eightPlayerTeams:
+      case GameMode.twelvePlayerTeams:
+        return true;
+      case GameMode.twoPlayer:
+      case GameMode.threePlayer:
+      case GameMode.fourPlayer:
+        return false;
+    }
+  }
 }
 
 class BoardCoordinate {
@@ -34,173 +56,270 @@ class BoardCoordinate {
 
 class Board {
   static const int outerLength = 56;
+  static const int totalPathLength = 67; // 0 to 66
+  static const int stepsToHomeEntrance = 61; // Index of arm tip on return
 
+  /// The 4 Inner Start/End Gates (circled Malai cells with X next to center house):
+  /// Player 0 (North / Red)   = (5, 7)
+  /// Player 1 (East / Blue)    = (7, 9)
+  /// Player 2 (South / Green)  = (9, 7)
+  /// Player 3 (West / Purple)  = (7, 5)
+  static const List<BoardCoordinate> startGates = [
+    BoardCoordinate(5, 7),
+    BoardCoordinate(7, 9),
+    BoardCoordinate(9, 7),
+    BoardCoordinate(7, 5),
+  ];
+
+  /// Arm tips for each of the 4 quadrants:
+  static const List<BoardCoordinate> armTips = [
+    BoardCoordinate(0, 7),  // North Tip
+    BoardCoordinate(7, 14), // East Tip
+    BoardCoordinate(14, 7), // South Tip
+    BoardCoordinate(7, 0),  // West Tip
+  ];
+
+  /// 56-cell Clockwise outer perimeter track (North -> East -> South -> West -> North).
+  /// Every consecutive step has Manhattan distance = 1. Zero diagonal hops.
   static const List<BoardCoordinate> outerTrack = [
-    // North left edge: (5,6) up to (0,6)
-    BoardCoordinate(5, 6),
-    BoardCoordinate(4, 6),
-    BoardCoordinate(3, 6),
-    BoardCoordinate(2, 6),
-    BoardCoordinate(1, 6),
-    BoardCoordinate(0, 6),
-    // North tip: (0,6) -> (0,7) -> (0,8)
+    // 0: North Tip (Malai)
     BoardCoordinate(0, 7),
+    // 1-6: North arm right edge going down
     BoardCoordinate(0, 8),
-    // North right edge: (0,8) down to (5,8)
     BoardCoordinate(1, 8),
     BoardCoordinate(2, 8),
     BoardCoordinate(3, 8),
     BoardCoordinate(4, 8),
     BoardCoordinate(5, 8),
-    // North gate
-    BoardCoordinate(5, 7),
-    // East top edge: (6,9) right to (6,14)
+    // 7: Top-Right Junction (Malai)
+    BoardCoordinate(5, 9),
+    // 8-13: East arm top edge going right
     BoardCoordinate(6, 9),
     BoardCoordinate(6, 10),
     BoardCoordinate(6, 11),
     BoardCoordinate(6, 12),
     BoardCoordinate(6, 13),
     BoardCoordinate(6, 14),
-    // East tip: (6,14) -> (7,14) -> (8,14)
+    // 14: East Tip (Malai)
     BoardCoordinate(7, 14),
+    // 15-20: East arm bottom edge going left
     BoardCoordinate(8, 14),
-    // East bottom edge: (8,14) left to (8,9)
     BoardCoordinate(8, 13),
     BoardCoordinate(8, 12),
     BoardCoordinate(8, 11),
     BoardCoordinate(8, 10),
     BoardCoordinate(8, 9),
-    // East gate
-    BoardCoordinate(7, 9),
-    // South right edge: (9,8) down to (14,8)
+    // 21: Bottom-Right Junction (Malai)
+    BoardCoordinate(9, 9),
+    // 22-27: South arm right edge going down
     BoardCoordinate(9, 8),
     BoardCoordinate(10, 8),
     BoardCoordinate(11, 8),
     BoardCoordinate(12, 8),
     BoardCoordinate(13, 8),
     BoardCoordinate(14, 8),
-    // South tip: (14,8) -> (14,7) -> (14,6)
+    // 28: South Tip (Malai)
     BoardCoordinate(14, 7),
+    // 29-34: South arm left edge going up
     BoardCoordinate(14, 6),
-    // South left edge: (14,6) up to (9,6)
     BoardCoordinate(13, 6),
     BoardCoordinate(12, 6),
     BoardCoordinate(11, 6),
     BoardCoordinate(10, 6),
     BoardCoordinate(9, 6),
-    // South gate
-    BoardCoordinate(9, 7),
-    // West bottom edge: (8,5) left to (8,0)
+    // 35: Bottom-Left Junction (Malai)
+    BoardCoordinate(9, 5),
+    // 36-41: West arm bottom edge going left
     BoardCoordinate(8, 5),
     BoardCoordinate(8, 4),
     BoardCoordinate(8, 3),
     BoardCoordinate(8, 2),
     BoardCoordinate(8, 1),
     BoardCoordinate(8, 0),
-    // West tip: (8,0) -> (7,0) -> (6,0)
+    // 42: West Tip (Malai)
     BoardCoordinate(7, 0),
+    // 43-48: West arm top edge going right
     BoardCoordinate(6, 0),
-    // West top edge: (6,0) right to (6,5)
     BoardCoordinate(6, 1),
     BoardCoordinate(6, 2),
     BoardCoordinate(6, 3),
     BoardCoordinate(6, 4),
     BoardCoordinate(6, 5),
-    // West gate
-    BoardCoordinate(7, 5),
+    // 49: Top-Left Junction (Malai)
+    BoardCoordinate(5, 5),
+    // 50-55: North arm left edge going up
+    BoardCoordinate(5, 6),
+    BoardCoordinate(4, 6),
+    BoardCoordinate(3, 6),
+    BoardCoordinate(2, 6),
+    BoardCoordinate(1, 6),
+    BoardCoordinate(0, 6),
   ];
 
-  /// The 9 symmetric cross positions (Malai / safe cells).
+  /// The full 67-cell closed-loop coordinate path for each player index 0..3:
+  /// Starts at inner gate (index 0), climbs outward to tip (indices 1..5),
+  /// loops clockwise 56 cells (indices 6..61), returns to inner gate (indices 62..66).
+  static final List<List<BoardCoordinate>> playerFullPaths = [
+    _generatePlayerPath(0), // Player 0 (North / Red)
+    _generatePlayerPath(1), // Player 1 (East / Blue)
+    _generatePlayerPath(2), // Player 2 (South / Green)
+    _generatePlayerPath(3), // Player 3 (West / Purple)
+  ];
+
+  static List<BoardCoordinate> _generatePlayerPath(int armIndex) {
+    final path = <BoardCoordinate>[];
+
+    // Index 0: Start Gate
+    path.add(startGates[armIndex]);
+
+    // Indices 1..5: Outward runway to arm tip
+    switch (armIndex) {
+      case 0: // North: (5,7) up to (0,7)
+        path.addAll([
+          const BoardCoordinate(4, 7),
+          const BoardCoordinate(3, 7),
+          const BoardCoordinate(2, 7),
+          const BoardCoordinate(1, 7),
+          const BoardCoordinate(0, 7),
+        ]);
+        break;
+      case 1: // East: (7,9) right to (7,14)
+        path.addAll([
+          const BoardCoordinate(7, 10),
+          const BoardCoordinate(7, 11),
+          const BoardCoordinate(7, 12),
+          const BoardCoordinate(7, 13),
+          const BoardCoordinate(7, 14),
+        ]);
+        break;
+      case 2: // South: (9,7) down to (14,7)
+        path.addAll([
+          const BoardCoordinate(10, 7),
+          const BoardCoordinate(11, 7),
+          const BoardCoordinate(12, 7),
+          const BoardCoordinate(13, 7),
+          const BoardCoordinate(14, 7),
+        ]);
+        break;
+      case 3: // West: (7,5) left to (7,0)
+        path.addAll([
+          const BoardCoordinate(7, 4),
+          const BoardCoordinate(7, 3),
+          const BoardCoordinate(7, 2),
+          const BoardCoordinate(7, 1),
+          const BoardCoordinate(7, 0),
+        ]);
+        break;
+    }
+
+    // Indices 6..61: 56 steps clockwise around outer track, returning to arm tip
+    final int tipOuterIndex = armIndex * 14;
+    for (int s = 1; s <= 56; s++) {
+      path.add(outerTrack[(tipOuterIndex + s) % outerLength]);
+    }
+
+    // Indices 62..66: Inward return runway to start/end gate
+    switch (armIndex) {
+      case 0: // North: (0,7) down to (5,7)
+        path.addAll([
+          const BoardCoordinate(1, 7),
+          const BoardCoordinate(2, 7),
+          const BoardCoordinate(3, 7),
+          const BoardCoordinate(4, 7),
+          const BoardCoordinate(5, 7),
+        ]);
+        break;
+      case 1: // East: (7,14) left to (7,9)
+        path.addAll([
+          const BoardCoordinate(7, 13),
+          const BoardCoordinate(7, 12),
+          const BoardCoordinate(7, 11),
+          const BoardCoordinate(7, 10),
+          const BoardCoordinate(7, 9),
+        ]);
+        break;
+      case 2: // South: (14,7) up to (9,7)
+        path.addAll([
+          const BoardCoordinate(13, 7),
+          const BoardCoordinate(12, 7),
+          const BoardCoordinate(11, 7),
+          const BoardCoordinate(10, 7),
+          const BoardCoordinate(9, 7),
+        ]);
+        break;
+      case 3: // West: (7,0) right to (7,5)
+        path.addAll([
+          const BoardCoordinate(7, 1),
+          const BoardCoordinate(7, 2),
+          const BoardCoordinate(7, 3),
+          const BoardCoordinate(7, 4),
+          const BoardCoordinate(7, 5),
+        ]);
+        break;
+    }
+
+    return List.unmodifiable(path);
+  }
+
+  /// All safe cross cells (Malai) + center house
   static final Set<BoardCoordinate> malaiCells = {
-    // Arm tips
-    BoardCoordinate(0, 7),
-    BoardCoordinate(7, 14),
-    BoardCoordinate(14, 7),
-    BoardCoordinate(7, 0),
-    // Starting gates
-    BoardCoordinate(5, 7),
-    BoardCoordinate(7, 9),
-    BoardCoordinate(9, 7),
-    BoardCoordinate(7, 5),
-    // North inner path
-    BoardCoordinate(1, 7),
-    BoardCoordinate(2, 7),
-    BoardCoordinate(3, 7),
-    BoardCoordinate(4, 7),
-    BoardCoordinate(6, 7),
-    // East inner path
-    BoardCoordinate(7, 13),
-    BoardCoordinate(7, 12),
-    BoardCoordinate(7, 11),
-    BoardCoordinate(7, 10),
-    BoardCoordinate(7, 8),
-    // South inner path
-    BoardCoordinate(13, 7),
-    BoardCoordinate(12, 7),
-    BoardCoordinate(11, 7),
-    BoardCoordinate(10, 7),
-    BoardCoordinate(8, 7),
-    // West inner path
-    BoardCoordinate(7, 1),
-    BoardCoordinate(7, 2),
-    BoardCoordinate(7, 3),
-    BoardCoordinate(7, 4),
-    BoardCoordinate(7, 6),
-    // Center HOME
-    BoardCoordinate(6, 6),
-    BoardCoordinate(6, 8),
-    BoardCoordinate(7, 7),
-    BoardCoordinate(8, 6),
-    BoardCoordinate(8, 8),
+    // 4 Arm inner gates (the circled start/end points!)
+    const BoardCoordinate(5, 7),
+    const BoardCoordinate(7, 9),
+    const BoardCoordinate(9, 7),
+    const BoardCoordinate(7, 5),
+    // 4 Corner Junctions
+    const BoardCoordinate(5, 5),
+    const BoardCoordinate(5, 9),
+    const BoardCoordinate(9, 9),
+    const BoardCoordinate(9, 5),
+    // 4 Arm tips
+    const BoardCoordinate(0, 7),
+    const BoardCoordinate(7, 14),
+    const BoardCoordinate(14, 7),
+    const BoardCoordinate(7, 0),
+    // Center house
+    const BoardCoordinate(6, 6),
+    const BoardCoordinate(6, 8),
+    const BoardCoordinate(7, 7),
+    const BoardCoordinate(8, 6),
+    const BoardCoordinate(8, 8),
   };
 
-  /// Inner Pazham track arm for each player index:
-  /// 0 = top, 1 = right, 2 = bottom, 3 = left.
-  static const List<List<BoardCoordinate>> innerPaths = [
-    // Top player: from (0,7) down to (6,7)
+  /// Legacy start indices for compatibility with external references
+  static const List<int> startOuterIndices = [0, 14, 28, 42];
+
+  /// Inner runway paths leading into center/start gates
+  static final List<List<BoardCoordinate>> innerPaths = [
     [
-      BoardCoordinate(0, 7),
-      BoardCoordinate(1, 7),
-      BoardCoordinate(2, 7),
-      BoardCoordinate(3, 7),
-      BoardCoordinate(4, 7),
-      BoardCoordinate(5, 7),
-      BoardCoordinate(6, 7),
+      const BoardCoordinate(1, 7),
+      const BoardCoordinate(2, 7),
+      const BoardCoordinate(3, 7),
+      const BoardCoordinate(4, 7),
+      const BoardCoordinate(5, 7),
     ],
-    // Right player: from (7,14) left to (7,8)
     [
-      BoardCoordinate(7, 14),
-      BoardCoordinate(7, 13),
-      BoardCoordinate(7, 12),
-      BoardCoordinate(7, 11),
-      BoardCoordinate(7, 10),
-      BoardCoordinate(7, 9),
-      BoardCoordinate(7, 8),
+      const BoardCoordinate(7, 13),
+      const BoardCoordinate(7, 12),
+      const BoardCoordinate(7, 11),
+      const BoardCoordinate(7, 10),
+      const BoardCoordinate(7, 9),
     ],
-    // Bottom player: from (14,7) up to (8,7)
     [
-      BoardCoordinate(14, 7),
-      BoardCoordinate(13, 7),
-      BoardCoordinate(12, 7),
-      BoardCoordinate(11, 7),
-      BoardCoordinate(10, 7),
-      BoardCoordinate(9, 7),
-      BoardCoordinate(8, 7),
+      const BoardCoordinate(13, 7),
+      const BoardCoordinate(12, 7),
+      const BoardCoordinate(11, 7),
+      const BoardCoordinate(10, 7),
+      const BoardCoordinate(9, 7),
     ],
-    // Left player: from (7,0) right to (7,6)
     [
-      BoardCoordinate(7, 0),
-      BoardCoordinate(7, 1),
-      BoardCoordinate(7, 2),
-      BoardCoordinate(7, 3),
-      BoardCoordinate(7, 4),
-      BoardCoordinate(7, 5),
-      BoardCoordinate(7, 6),
+      const BoardCoordinate(7, 1),
+      const BoardCoordinate(7, 2),
+      const BoardCoordinate(7, 3),
+      const BoardCoordinate(7, 4),
+      const BoardCoordinate(7, 5),
     ],
   ];
-
-  /// The four outer-track entrance points.
-  static const List<int> startOuterIndices = [13, 27, 41, 55];
 
   static bool isMalai(BoardCoordinate coordinate) {
     return malaiCells.contains(coordinate);
@@ -283,91 +402,104 @@ class Piece {
   final Player owner;
 
   PieceState _state = PieceState.home;
-  int _outerSteps = 0;
-  int _innerIndex = 0;
+  int _pathStep = 0; // 0 to 66 along owner's full closed-loop path
 
   Piece(this.id, this.owner);
 
   PieceState get state => _state;
-  int get outerSteps => _outerSteps;
-  int get innerIndex => _innerIndex;
+  int get pathStep => _pathStep;
+  int get outerSteps => _pathStep; // compatibility alias
+  int get innerIndex => _pathStep >= 61 ? _pathStep - 61 : 0; // compatibility alias
 
   int get outerIndex {
-    if (_state != PieceState.outer) {
-      throw StateError('Piece is not on the outer track');
+    if (_state != PieceState.outer && _state != PieceState.inner) {
+      throw StateError('Piece is not on active board track');
     }
-    return (owner.startOuterIndex + _outerSteps) % Board.outerLength;
+    final coord = coordinate;
+    if (coord != null) {
+      final idx = Board.outerIndexAt(coord);
+      if (idx != null) return idx;
+    }
+    return (owner.startOuterIndex + _pathStep) % Board.outerLength;
   }
 
-  bool get atGate {
-    if (_state != PieceState.outer) return false;
-    if (_outerSteps < Board.outerLength) return false;
-    return _outerSteps % Board.outerLength == 0;
-  }
+  /// True when the piece has reached its arm tip gate to enter return runway
+  bool get atGate => _state == PieceState.outer && _pathStep == Board.stepsToHomeEntrance;
 
-  bool get hasCompletedLoop => _outerSteps >= Board.outerLength;
+  bool get hasCompletedLoop => _pathStep >= Board.stepsToHomeEntrance;
 
   BoardCoordinate? get coordinate {
     switch (_state) {
       case PieceState.home:
-      case PieceState.finished:
         return null;
+      case PieceState.finished:
+        return owner.fullPath[66]; // Exact start/end gate!
       case PieceState.outer:
-        return Board.outerTrack[outerIndex];
       case PieceState.inner:
-        return owner.innerPath[_innerIndex];
+        final clamped = _pathStep.clamp(0, 66);
+        return owner.fullPath[clamped];
     }
   }
 
   void _deploy() {
     _state = PieceState.outer;
-    _outerSteps = 0;
-    _innerIndex = 0;
+    _pathStep = 0; // lands on start gate (5, 7)
   }
 
-  void _advanceOuter(int steps) {
-    _outerSteps += steps;
+  void _advanceTo(int step) {
+    _pathStep = step;
+    if (_pathStep >= 66) {
+      _pathStep = 66;
+      _state = PieceState.finished;
+    } else if (_pathStep >= 61) {
+      _state = PieceState.inner;
+    } else {
+      _state = PieceState.outer;
+    }
   }
 
-  void _enterInner(int index) {
-    _state = PieceState.inner;
-    _innerIndex = index;
-  }
-
-  void _advanceInner(int index) {
-    _innerIndex = index;
-  }
 
   void _finish() {
     _state = PieceState.finished;
-    _innerIndex = 0;
-    _outerSteps = 0;
+    _pathStep = 66;
   }
 
   void sendHome() {
     _state = PieceState.home;
-    _outerSteps = 0;
-    _innerIndex = 0;
+    _pathStep = 0;
   }
 
   @override
-  String toString() => 'Piece($id, ${owner.id}, $_state)';
+  String toString() => 'Piece($id, player=${owner.id}, step=$_pathStep, state=$_state)';
 }
 
 class Player {
   final int id;
   final int teamId;
+  final int armIndex;
   final int startOuterIndex;
   final List<BoardCoordinate> innerPath;
+  final List<BoardCoordinate> fullPath;
 
   bool hasVettu = false;
   late final List<Piece> pieces;
 
-  Player(this.id, this.teamId, this.startOuterIndex, this.innerPath) {
-    pieces = List.generate(4, (index) => Piece(index, this));
+  Player(
+    this.id,
+    this.teamId,
+    this.armIndex, {
+    int coinsPerPlayer = 4,
+  })  : startOuterIndex = Board.startOuterIndices[armIndex % 4],
+        innerPath = Board.innerPaths[armIndex % 4],
+        fullPath = Board.playerFullPaths[armIndex % 4] {
+    pieces = List.generate(coinsPerPlayer, (index) => Piece(index, this));
   }
 
-  bool get allFinished => pieces.every((piece) => piece.state == PieceState.finished);
+  BoardCoordinate get startGateCoordinate => fullPath[0];
+  BoardCoordinate get endGateCoordinate => fullPath[66];
+
+  bool get allFinished =>
+      pieces.every((piece) => piece.state == PieceState.finished);
 
   @override
   String toString() => 'Player($id, team=$teamId, hasVettu=$hasVettu)';
@@ -384,12 +516,14 @@ class Move {
   final int pieceId;
   final MoveKind kind;
   final int targetIndex;
+  final int rollValue;
 
   const Move({
     required this.playerId,
     required this.pieceId,
     required this.kind,
     required this.targetIndex,
+    this.rollValue = 0,
   });
 
   @override
@@ -398,15 +532,17 @@ class Move {
         other.playerId == playerId &&
         other.pieceId == pieceId &&
         other.kind == kind &&
-        other.targetIndex == targetIndex;
+        other.targetIndex == targetIndex &&
+        other.rollValue == rollValue;
   }
 
   @override
-  int get hashCode => Object.hash(playerId, pieceId, kind, targetIndex);
+  int get hashCode =>
+      Object.hash(playerId, pieceId, kind, targetIndex, rollValue);
 
   @override
   String toString() =>
-      'Move(player=$playerId, piece=$pieceId, $kind, target=$targetIndex)';
+      'Move(player=$playerId, piece=$pieceId, $kind, target=$targetIndex, roll=$rollValue)';
 }
 
 // ---------------------------------------------------------------------------
@@ -437,83 +573,95 @@ class TurnResult {
 
 class DaayakattaiGame {
   final GameMode mode;
+  final int coinsPerPlayer;
   final Dice _dice;
   final List<Player> _players;
   final List<DiceRoll> _pendingRolls = [];
   int _currentPlayerIndex = 0;
   int? _winningTeamId;
 
+  /// Ordered list of player IDs in order of completion (1st, 2nd, 3rd, ...).
+  final List<int> finishedRankings = [];
+
   // Rolling phase state
-  int _consecutiveBonusCount = 0;
   bool _rollingPhase = true;
 
   DaayakattaiGame({
     this.mode = GameMode.fourPlayerTeams,
+    int coinsPerPlayer = 4,
     Random? random,
-  })  : _dice = Dice(random: random),
-        _players = _createPlayers(mode);
+  })  : coinsPerPlayer = coinsPerPlayer.clamp(4, 6),
+        _dice = Dice(random: random),
+        _players = _createPlayers(mode, coinsPerPlayer.clamp(4, 6));
 
-  static List<Player> _createPlayers(GameMode mode) {
+  static List<Player> _createPlayers(GameMode mode, int coinsPerPlayer) {
+    Player make(int id, int teamId, int armIndex) => Player(
+          id,
+          teamId,
+          armIndex,
+          coinsPerPlayer: coinsPerPlayer,
+        );
+
     switch (mode) {
       case GameMode.twoPlayer:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[2], Board.innerPaths[2]),
+          make(0, 0, 0),
+          make(1, 1, 2),
         ];
       case GameMode.threePlayer:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 2, 2),
         ];
       case GameMode.fourPlayer:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(3, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 2, 2),
+          make(3, 3, 3),
         ];
       case GameMode.fourPlayerTeams:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 0, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(3, 1, Board.startOuterIndices[3], Board.innerPaths[3]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 0, 2),
+          make(3, 1, 3),
         ];
       case GameMode.sixPlayerTeams:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(3, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(4, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(5, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 2, 2),
+          make(3, 0, 0),
+          make(4, 1, 1),
+          make(5, 2, 2),
         ];
       case GameMode.eightPlayerTeams:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(3, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
-          Player(4, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(5, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(6, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(7, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 2, 2),
+          make(3, 3, 3),
+          make(4, 0, 0),
+          make(5, 1, 1),
+          make(6, 2, 2),
+          make(7, 3, 3),
         ];
       case GameMode.twelvePlayerTeams:
         return [
-          Player(0, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(1, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(2, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(3, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
-          Player(4, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(5, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(6, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(7, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
-          Player(8, 0, Board.startOuterIndices[0], Board.innerPaths[0]),
-          Player(9, 1, Board.startOuterIndices[1], Board.innerPaths[1]),
-          Player(10, 2, Board.startOuterIndices[2], Board.innerPaths[2]),
-          Player(11, 3, Board.startOuterIndices[3], Board.innerPaths[3]),
+          make(0, 0, 0),
+          make(1, 1, 1),
+          make(2, 2, 2),
+          make(3, 3, 3),
+          make(4, 0, 0),
+          make(5, 1, 1),
+          make(6, 2, 2),
+          make(7, 3, 3),
+          make(8, 0, 0),
+          make(9, 1, 1),
+          make(10, 2, 2),
+          make(11, 3, 3),
         ];
     }
   }
@@ -521,6 +669,11 @@ class DaayakattaiGame {
   // -------------------------------------------------------------------------
   // Public state getters
   // -------------------------------------------------------------------------
+
+  bool _extraRollGranted = false;
+  bool get extraRollGranted => _extraRollGranted;
+
+  bool get casualDeployMode => false;
 
   List<Player> get players => List.unmodifiable(_players);
   int get currentPlayerIndex => _currentPlayerIndex;
@@ -531,31 +684,34 @@ class DaayakattaiGame {
   // Rolling phase controls
   bool get needsRoll => _rollingPhase && !isGameOver;
   bool get hasPendingRolls => _pendingRolls.isNotEmpty;
-  DiceRoll? get currentRoll => _pendingRolls.isEmpty ? null : _pendingRolls.first;
+  DiceRoll? get currentRoll =>
+      _pendingRolls.isEmpty ? null : _pendingRolls.first;
   List<DiceRoll> get pendingRolls => List.unmodifiable(_pendingRolls);
-  int get consecutiveBonusCount => _consecutiveBonusCount;
 
-  // Debug helper method for unit testing to override private state of pieces
-  void debugSetupPiece(int playerId, int pieceId, PieceState state, {int outerSteps = 0, int innerIndex = 0}) {
+  // Debug helper method for unit testing
+  void debugSetupPiece(int playerId, int pieceId, PieceState state,
+      {int outerSteps = 0, int innerIndex = 0, int? pathStep}) {
     final player = _players[playerId];
     final piece = player.pieces[pieceId];
     piece._state = state;
-    piece._outerSteps = outerSteps;
-    piece._innerIndex = innerIndex;
+    if (pathStep != null) {
+      piece._pathStep = pathStep;
+    } else if (state == PieceState.inner) {
+      piece._pathStep = 61 + (innerIndex > 0 ? innerIndex : outerSteps);
+    } else if (state == PieceState.finished) {
+      piece._pathStep = 66;
+    } else {
+      piece._pathStep = outerSteps;
+    }
   }
 
-  // Debug helper method for setting up game states in prebuilt testing scenarios
   void debugSetupGameState({
     int? currentPlayerIndex,
-    int? consecutiveBonusCount,
     bool? rollingPhase,
     List<int>? customRolls,
   }) {
     if (currentPlayerIndex != null) {
       _currentPlayerIndex = currentPlayerIndex;
-    }
-    if (consecutiveBonusCount != null) {
-      _consecutiveBonusCount = consecutiveBonusCount;
     }
     if (rollingPhase != null) {
       _rollingPhase = rollingPhase;
@@ -563,46 +719,44 @@ class DaayakattaiGame {
     if (customRolls != null) {
       _pendingRolls.clear();
       for (final val in customRolls) {
-        switch (val) {
-          case 1: _pendingRolls.add(DiceRoll(0, 1)); break;
-          case 2: _pendingRolls.add(DiceRoll(1, 1)); break;
-          case 3: _pendingRolls.add(DiceRoll(1, 2)); break;
-          case 4: _pendingRolls.add(DiceRoll(2, 2)); break;
-          case 5: _pendingRolls.add(DiceRoll(2, 3)); break;
-          case 6: _pendingRolls.add(DiceRoll(3, 3)); break;
-          case 12: _pendingRolls.add(DiceRoll(0, 0)); break;
-          default: _pendingRolls.add(DiceRoll(1, 1));
-        }
+        debugAddPendingRoll(val);
       }
     }
   }
 
-  /// Appends a single debug roll to the pending roll queue
   void debugAddPendingRoll(int value) {
     switch (value) {
-      case 1: _pendingRolls.add(DiceRoll(0, 1)); break;
-      case 2: _pendingRolls.add(DiceRoll(1, 1)); break;
-      case 3: _pendingRolls.add(DiceRoll(1, 2)); break;
-      case 4: _pendingRolls.add(DiceRoll(2, 2)); break;
-      case 5: _pendingRolls.add(DiceRoll(2, 3)); break;
-      case 6: _pendingRolls.add(DiceRoll(3, 3)); break;
-      case 12: _pendingRolls.add(DiceRoll(0, 0)); break;
-      default: _pendingRolls.add(DiceRoll(1, 1));
+      case 1:
+        _pendingRolls.add(DiceRoll(0, 1));
+        break;
+      case 2:
+        _pendingRolls.add(DiceRoll(1, 1));
+        break;
+      case 3:
+        _pendingRolls.add(DiceRoll(1, 2));
+        break;
+      case 4:
+        _pendingRolls.add(DiceRoll(2, 2));
+        break;
+      case 5:
+        _pendingRolls.add(DiceRoll(2, 3));
+        break;
+      case 6:
+        _pendingRolls.add(DiceRoll(3, 3));
+        break;
+      case 12:
+        _pendingRolls.add(DiceRoll(0, 0));
+        break;
+      default:
+        _pendingRolls.add(DiceRoll(1, 1));
     }
     _rollingPhase = false;
   }
 
-  /// Directly sets the consecutive bonus count (for scenario testing)
-  void debugSetConsecutiveBonusCount(int count) {
-    _consecutiveBonusCount = count;
-  }
-
-  /// Directly sets rolling phase flag (for scenario testing)
   void debugSetNeedsRoll(bool value) {
     _rollingPhase = value;
   }
 
-  // Public check for landing rules, exposed for UI highlights and test suites
   bool canLandOn(BoardCoordinate coord, Player mover) {
     return _canLandOn(coord, mover);
   }
@@ -615,25 +769,10 @@ class DaayakattaiGame {
     if (isGameOver) throw StateError('Game is over');
     if (!needsRoll) throw StateError('Rolling phase is over. Please make moves.');
 
+    _extraRollGranted = false;
     final roll = _dice.roll();
-
-    if (roll.grantsExtra) {
-      _consecutiveBonusCount++;
-      if (_consecutiveBonusCount == 3) {
-        _pendingRolls.clear();
-        _consecutiveBonusCount = 0;
-        _rollingPhase = false;
-        _advanceToNextPlayer();
-        return roll;
-      }
-      _pendingRolls.add(roll);
-      _rollingPhase = true;
-    } else {
-      _pendingRolls.add(roll);
-      _consecutiveBonusCount = 0;
-      _rollingPhase = false;
-    }
-
+    _pendingRolls.add(roll);
+    _rollingPhase = roll.grantsExtra;
     return roll;
   }
 
@@ -657,14 +796,23 @@ class DaayakattaiGame {
     );
   }
 
-  List<Move> getLegalMoves() {
+  List<Move> getLegalMoves({int? specificRollValue}) {
     if (isGameOver || _pendingRolls.isEmpty) return const [];
-    final roll = _pendingRolls.first;
     final player = currentPlayer;
     final moves = <Move>[];
 
-    for (final piece in player.pieces) {
-      moves.addAll(_legalMovesForPiece(player, piece, roll.value));
+    if (specificRollValue != null) {
+      for (final piece in player.pieces) {
+        moves.addAll(_legalMovesForPiece(player, piece, specificRollValue));
+      }
+      return moves;
+    }
+
+    final distinctValues = _pendingRolls.map((r) => r.value).toSet();
+    for (final rollValue in distinctValues) {
+      for (final piece in player.pieces) {
+        moves.addAll(_legalMovesForPiece(player, piece, rollValue));
+      }
     }
     return moves;
   }
@@ -675,77 +823,72 @@ class DaayakattaiGame {
 
     switch (piece.state) {
       case PieceState.home:
-        if (rollValue == 1) {
-          final targetCoord = Board.coordinateAt(player.startOuterIndex);
+        final bool canDeploy = (rollValue == 1 || casualDeployMode);
+        if (canDeploy) {
+          final targetCoord = player.fullPath[0]; // Circled inner start gate!
           if (_canLandOn(targetCoord, player)) {
             moves.add(Move(
               playerId: player.id,
               pieceId: piece.id,
               kind: MoveKind.deploy,
-              targetIndex: player.startOuterIndex,
+              targetIndex: 0,
+              rollValue: rollValue,
             ));
           }
         }
         break;
 
       case PieceState.outer:
-        if (piece.atGate &&
-            player.hasVettu &&
-            rollValue <= player.innerPath.length) {
-          final targetInner = rollValue - 1;
-          final targetCoord = player.innerPath[targetInner];
+      case PieceState.inner:
+        int targetStep = piece.pathStep + rollValue;
 
-          if (_canLandOn(targetCoord, player)) {
-            if (targetInner == player.innerPath.length - 1) {
+        // Vettu check when approaching/reaching arm tip on return leg:
+        if (piece.pathStep <= 61 && targetStep > 61) {
+          if (player.hasVettu) {
+            // Unlocked! Can advance along return runway towards start/end gate:
+            if (targetStep <= 66) {
+              final targetCoord = player.fullPath[targetStep];
+              if (_canLandOn(targetCoord, player)) {
+                moves.add(Move(
+                  playerId: player.id,
+                  pieceId: piece.id,
+                  kind: targetStep == 66 ? MoveKind.finish : MoveKind.innerMove,
+                  targetIndex: targetStep,
+                  rollValue: rollValue,
+                ));
+              }
+            }
+          } else {
+            // Locked without Vettu: Must continue on outer perimeter for another 56-step lap!
+            final int outerOffset = (targetStep - 5) % 56;
+            final int loopStep = 5 + outerOffset;
+            final targetCoord = player.fullPath[loopStep];
+            if (_canLandOn(targetCoord, player)) {
               moves.add(Move(
                 playerId: player.id,
                 pieceId: piece.id,
-                kind: MoveKind.finish,
-                targetIndex: targetInner,
-              ));
-            } else {
-              moves.add(Move(
-                playerId: player.id,
-                pieceId: piece.id,
-                kind: MoveKind.enterInner,
-                targetIndex: targetInner,
+                kind: MoveKind.outerMove,
+                targetIndex: loopStep,
+                rollValue: rollValue,
               ));
             }
           }
-        }
-
-        final targetOuter = (piece.outerIndex + rollValue) % Board.outerLength;
-        final targetCoord = Board.coordinateAt(targetOuter);
-        if (_canLandOn(targetCoord, player)) {
-          moves.add(Move(
-            playerId: player.id,
-            pieceId: piece.id,
-            kind: MoveKind.outerMove,
-            targetIndex: targetOuter,
-          ));
-        }
-        break;
-
-      case PieceState.inner:
-        final targetInner = piece.innerIndex + rollValue;
-        if (targetInner < player.innerPath.length) {
-          final targetCoord = player.innerPath[targetInner];
+        } else if (targetStep <= 66) {
+          final targetCoord = player.fullPath[targetStep];
           if (_canLandOn(targetCoord, player)) {
-            if (targetInner == player.innerPath.length - 1) {
-              moves.add(Move(
-                playerId: player.id,
-                pieceId: piece.id,
-                kind: MoveKind.finish,
-                targetIndex: targetInner,
-              ));
-            } else {
-              moves.add(Move(
-                playerId: player.id,
-                pieceId: piece.id,
-                kind: MoveKind.innerMove,
-                targetIndex: targetInner,
-              ));
+            MoveKind kind = MoveKind.outerMove;
+            if (targetStep == 66) {
+              kind = MoveKind.finish;
+            } else if (targetStep > 61) {
+              kind = MoveKind.innerMove;
             }
+            moves.add(Move(
+              playerId: player.id,
+              pieceId: piece.id,
+              kind: kind,
+              targetIndex: targetStep,
+              rollValue: rollValue,
+            ));
           }
         }
         break;
@@ -758,6 +901,7 @@ class DaayakattaiGame {
   }
 
   bool _canLandOn(BoardCoordinate coord, Player mover) {
+    if (coord == const BoardCoordinate(7, 7)) return true;
     if (Board.isMalai(coord)) return true;
 
     int opponentPiecesCount = 0;
@@ -775,18 +919,62 @@ class DaayakattaiGame {
       }
     }
 
-    if (teammatePiecesCount > 0) return false;
+    // Friendly Jodu (pair defense): Up to 2 friendly pieces can stack to form a pair.
+    // Landing a 3rd friendly piece on the same cell is prohibited.
+    if (teammatePiecesCount >= 2) return false;
+
+    // Opponent Jodu defense: A single piece cannot land on or capture an enemy pair.
     if (opponentPiecesCount >= 2) return false;
 
     return true;
   }
 
-  TurnResult applyMove(Move move) {
+  List<BoardCoordinate> getMovePath(Move move, Piece piece, int rollValue) {
+    final player = _players[move.playerId];
+    final path = <BoardCoordinate>[];
+
+    if (move.kind == MoveKind.deploy) {
+      path.add(player.fullPath[0]);
+      return path;
+    }
+
+    final startStep = piece.pathStep;
+    final endStep = move.targetIndex;
+
+    if (endStep > startStep) {
+      for (int s = startStep + 1; s <= endStep; s++) {
+        path.add(player.fullPath[s]);
+      }
+    } else {
+      // Looping outer track when no Vettu
+      for (int s = 1; s <= rollValue; s++) {
+        final step = startStep + s;
+        final actual = step > 61 ? 5 + (step - 5) % 56 : step;
+        path.add(player.fullPath[actual]);
+      }
+    }
+
+    return path;
+  }
+
+  TurnResult applyMove(Move move, {int? consumedRollValue}) {
     if (isGameOver) throw StateError('Game is over');
     if (_pendingRolls.isEmpty) throw StateError('No pending roll');
     if (!_isLegal(move)) throw ArgumentError('Illegal move: $move');
 
-    final roll = _pendingRolls.removeAt(0);
+    DiceRoll? rollToConsume;
+    if (consumedRollValue != null) {
+      final index = _pendingRolls.indexWhere((r) => r.value == consumedRollValue);
+      if (index == -1) throw ArgumentError('No pending roll with value $consumedRollValue');
+      rollToConsume = _pendingRolls.removeAt(index);
+    } else if (move.rollValue > 0) {
+      final index = _pendingRolls.indexWhere((r) => r.value == move.rollValue);
+      if (index == -1) throw ArgumentError('No pending roll with value ${move.rollValue}');
+      rollToConsume = _pendingRolls.removeAt(index);
+    } else {
+      rollToConsume = _pendingRolls.removeAt(0);
+    }
+
     final player = _players[move.playerId];
     final piece = player.pieces[move.pieceId];
     final cutPieces = <Piece>[];
@@ -796,24 +984,37 @@ class DaayakattaiGame {
         piece._deploy();
         break;
       case MoveKind.outerMove:
-        piece._advanceOuter(roll.value);
-        break;
       case MoveKind.enterInner:
-        piece._enterInner(move.targetIndex);
-        break;
       case MoveKind.innerMove:
-        piece._advanceInner(move.targetIndex);
+        piece._advanceTo(move.targetIndex);
         break;
       case MoveKind.finish:
         piece._finish();
         break;
     }
 
-    if (move.kind == MoveKind.deploy || move.kind == MoveKind.outerMove) {
-      cutPieces.addAll(_captureAtOuterIndex(move.targetIndex, player));
+    // Capture on active board squares
+    final landingCoord = piece.coordinate;
+    if (landingCoord != null && !Board.isMalai(landingCoord)) {
+      for (final otherPlayer in _players) {
+        if (otherPlayer.teamId == player.teamId) continue;
+        for (final otherPiece in otherPlayer.pieces) {
+          if (otherPiece.state != PieceState.home &&
+              otherPiece.state != PieceState.finished &&
+              otherPiece.coordinate == landingCoord) {
+            otherPiece.sendHome();
+            cutPieces.add(otherPiece);
+          }
+        }
+      }
       if (cutPieces.isNotEmpty) {
         player.hasVettu = true;
       }
+    }
+
+    // Multi-stage ranking update
+    if (player.allFinished && !finishedRankings.contains(player.id)) {
+      finishedRankings.add(player.id);
     }
 
     _winningTeamId = _checkWinner();
@@ -821,7 +1022,7 @@ class DaayakattaiGame {
     if (isGameOver) {
       _pendingRolls.clear();
       return TurnResult(
-        roll: roll,
+        roll: rollToConsume,
         move: move,
         cutPieces: cutPieces,
         extraRollGranted: false,
@@ -830,16 +1031,38 @@ class DaayakattaiGame {
       );
     }
 
-    final turnEnded = _pendingRolls.isEmpty;
+    // A ranked player has no pieces left to move. Discard their remaining
+    // bank immediately rather than displaying another roll/pass for them.
+    if (player.allFinished) {
+      _pendingRolls.clear();
+      _advanceToNextPlayer();
+      return TurnResult(
+        roll: rollToConsume,
+        move: move,
+        cutPieces: cutPieces,
+        extraRollGranted: false,
+        turnEnded: true,
+        winningTeamId: _winningTeamId,
+      );
+    }
+
+    final extraRollGranted = cutPieces.isNotEmpty;
+    _extraRollGranted = extraRollGranted;
+
+    if (extraRollGranted) {
+      _rollingPhase = true;
+    }
+
+    final turnEnded = _pendingRolls.isEmpty && !extraRollGranted;
     if (turnEnded) {
       _advanceToNextPlayer();
     }
 
     return TurnResult(
-      roll: roll,
+      roll: rollToConsume,
       move: move,
       cutPieces: cutPieces,
-      extraRollGranted: false,
+      extraRollGranted: extraRollGranted,
       turnEnded: turnEnded,
       winningTeamId: _winningTeamId,
     );
@@ -854,39 +1077,34 @@ class DaayakattaiGame {
     return getLegalMoves().contains(move);
   }
 
-  List<Piece> _captureAtOuterIndex(int outerIndex, Player mover) {
-    final captured = <Piece>[];
-    final coord = Board.coordinateAt(outerIndex);
-
-    if (Board.isMalai(coord)) return captured;
-
-    for (final player in _players) {
-      if (player.teamId == mover.teamId) continue;
-      for (final piece in player.pieces) {
-        if (piece.state == PieceState.outer && piece.outerIndex == outerIndex) {
-          piece.sendHome();
-          captured.add(piece);
-        }
-      }
-    }
-
-    return captured;
-  }
-
   int? _checkWinner() {
-    for (final teamId in _players.map((p) => p.teamId).toSet()) {
-      final teamPlayers = _players.where((p) => p.teamId == teamId);
-      if (teamPlayers.every((p) => p.allFinished)) {
-        return teamId;
+    final activePlayers = _players.where((p) => !p.allFinished).toList();
+
+    // Teams win together. The first individual finisher can belong to the
+    // losing team, so individual rankings must never choose a team winner.
+    if (mode.isTeamMode) {
+      for (final teamId in _players.map((p) => p.teamId).toSet()) {
+        final teamPlayers = _players.where((p) => p.teamId == teamId);
+        if (teamPlayers.every((p) => p.allFinished)) return teamId;
       }
+      return null;
     }
+
+    // Individual play continues until the remaining player is ranked last.
+    if (activePlayers.length <= 1) {
+      if (activePlayers.length == 1 && !finishedRankings.contains(activePlayers.first.id)) {
+        finishedRankings.add(activePlayers.first.id);
+      }
+      return finishedRankings.isNotEmpty ? _players[finishedRankings.first].teamId : 0;
+    }
+
     return null;
   }
 
   void _advanceToNextPlayer() {
     if (isGameOver) return;
 
-    _consecutiveBonusCount = 0;
+    _extraRollGranted = false;
     _rollingPhase = true;
 
     do {

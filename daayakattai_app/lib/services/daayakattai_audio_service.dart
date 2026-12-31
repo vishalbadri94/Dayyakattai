@@ -1,16 +1,20 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
+import 'game_sound_player.dart';
+import 'daayakattai_storage_service.dart';
 
 enum Language { tamil, english }
 
 class DaayakattaiAudioService {
   // Singleton instance
-  static final DaayakattaiAudioService _instance = DaayakattaiAudioService._internal();
+  static final DaayakattaiAudioService _instance =
+      DaayakattaiAudioService._internal();
   factory DaayakattaiAudioService() => _instance;
   DaayakattaiAudioService._internal();
 
   final FlutterTts _flutterTts = FlutterTts();
+  final GameSoundPlayer _sounds = GameSoundPlayer();
   bool _isInitialized = false;
   bool _isSpeaking = false;
 
@@ -23,7 +27,7 @@ class DaayakattaiAudioService {
     2: 'இரண்டு',
     3: 'மூன்று',
     4: 'நான்கு',
-    5: 'ஐந்து',
+    5: 'வைகல்',
     6: 'ஆறு',
     7: 'ஏழு',
     8: 'எட்டு',
@@ -39,7 +43,8 @@ class DaayakattaiAudioService {
 
     try {
       // Set language based on current selection
-      await _flutterTts.setLanguage(language == Language.tamil ? 'ta-IN' : 'en-US');
+      await _flutterTts
+          .setLanguage(language == Language.tamil ? 'ta-IN' : 'en-US');
       // Set pitch for clear, natural voice
       await _flutterTts.setPitch(1.0);
       // Slow speech rate for elderly-friendly clarity
@@ -61,6 +66,7 @@ class DaayakattaiAudioService {
       debugPrint('DaayakattaiAudioService initialized successfully');
     } catch (e) {
       debugPrint('Failed to initialize TTS: $e');
+
       _isInitialized = false;
     }
   }
@@ -68,15 +74,19 @@ class DaayakattaiAudioService {
   /// Set the language for TTS
   static Future<void> setLanguage(Language lang) async {
     language = lang;
-    await _instance._flutterTts.setLanguage(lang == Language.tamil ? 'ta-IN' : 'en-US');
-    debugPrint('Language set to: ${lang == Language.tamil ? 'Tamil' : 'English'}');
+    await _instance._flutterTts
+        .setLanguage(lang == Language.tamil ? 'ta-IN' : 'en-US');
+    debugPrint(
+        'Language set to: ${lang == Language.tamil ? 'Tamil' : 'English'}');
   }
 
   /// Internal method to speak text with error handling
   Future<void> _speak(String text) async {
+    if (!await DaayakattaiStorageService.getVoiceEnabled()) return;
     if (!_isInitialized) {
       debugPrint('TTS not initialized. Attempting to initialize...');
       await init();
+      if (!await DaayakattaiStorageService.getVoiceEnabled()) return;
       if (!_isInitialized) {
         debugPrint('TTS initialization failed. Cannot speak: $text');
         return;
@@ -94,6 +104,19 @@ class DaayakattaiAudioService {
     } catch (e) {
       _isSpeaking = false;
       debugPrint('Failed to speak: $e');
+    }
+  }
+
+  Future<void> playMarbleTapSound() => _playEffect('audio/piece_tap.wav');
+
+  Future<void> playDiceRollSound() => _playEffect('audio/brass_toss.wav');
+
+  Future<void> _playEffect(String asset) async {
+    try {
+      if (!await DaayakattaiStorageService.getSoundEnabled()) return;
+      await _sounds.play(asset);
+    } catch (e) {
+      debugPrint('Sound playback unavailable: $e');
     }
   }
 
@@ -141,29 +164,19 @@ class DaayakattaiAudioService {
     await _speak(message);
   }
 
-  /// Announce 3-strike forfeit
-  Future<void> speakForfeit() async {
-    String message;
-    if (language == Language.tamil) {
-      message = 'மூன்று முறை தாயம்! வாய்ப்பு இழந்தது.';
-    } else {
-      message = 'Three bonus rolls! Turn forfeited.';
-    }
-    await _speak(message);
-  }
-
   /// Announce victory celebration
   Future<void> speakVictory(int teamId) async {
-    if (teamId <= 0) {
+    if (teamId < 0) {
       debugPrint('Invalid team ID: $teamId');
       return;
     }
 
+    final teamNumber = teamId + 1;
     String message;
     if (language == Language.tamil) {
-      message = 'வெற்றி! குழு $teamId வெற்றி பெற்றது!';
+      message = 'வெற்றி! குழு $teamNumber வெற்றி பெற்றது!';
     } else {
-      message = 'Victory! Team $teamId wins!';
+      message = 'Victory! Team $teamNumber wins!';
     }
     await _speak(message);
   }
@@ -182,6 +195,7 @@ class DaayakattaiAudioService {
   Future<void> dispose() async {
     try {
       await _flutterTts.stop();
+      await _sounds.dispose();
       _isInitialized = false;
       _isSpeaking = false;
       debugPrint('DaayakattaiAudioService disposed');

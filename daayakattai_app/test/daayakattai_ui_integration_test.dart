@@ -1,10 +1,40 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:daayakattai_app/screens/game_setup_screen.dart';
-import 'package:daayakattai_app/daayakattai_board.dart';
-import 'package:daayakattai_app/agora_video_header.dart';
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  setUpAll(() {
+    const channel = MethodChannel('plugins.it_nomads.com/flutter_secure_storage');
+    final Map<String, String> mockValues = {};
+
+    TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
+        .setMockMethodCallHandler(channel, (MethodCall methodCall) async {
+      final args = methodCall.arguments as Map?;
+      switch (methodCall.method) {
+        case 'write':
+          final key = args?['key'] as String;
+          final val = args?['value'] as String;
+          mockValues[key] = val;
+          return null;
+        case 'read':
+          final key = args?['key'] as String;
+          return mockValues[key] ?? '';
+        case 'delete':
+          final key = args?['key'] as String;
+          mockValues.remove(key);
+          return null;
+        case 'clear':
+          mockValues.clear();
+          return null;
+        default:
+          return null;
+      }
+    });
+  });
+
   testWidgets('Game Setup UI Integration Test', (WidgetTester tester) async {
     // 1. Render the game setup screen
     await tester.pumpWidget(
@@ -13,18 +43,19 @@ void main() {
       ),
     );
 
-    // Verify it loads correctly
-    expect(find.text('Start Match'), findsOneWidget);
-    
-    // If no family groups are initialized, a placeholder will be shown
-    final hasGroupText = find.text('Create a Family Group first to set up a game.');
-    if (tester.any(hasGroupText)) {
-      debugPrint('[TEST] Initial placeholder detected correctly.');
-      return;
-    }
+    // Allow mock storage loading and frame rendering to settle
+    await tester.pumpAndSettle();
 
-    // Otherwise mock-verify the start button is interactable
-    final startButton = find.text('ஆட்டத்தைத் தொடங்கு / Start Match');
-    expect(startButton, findsOneWidget);
+    // Verify heritage game setup screen loads correctly
+    expect(find.text('Make room for a good game.'), findsOneWidget);
+
+    // Verify Quick Match hero button is present
+    expect(find.textContaining('Play Now'), findsOneWidget);
+
+    await tester.tap(find.text('தனிப்பயன் / Custom'));
+    await tester.pumpAndSettle();
+    // Verify Custom Match start button is present
+    expect(find.textContaining('Start Custom Match'), findsOneWidget);
   });
 }
+

@@ -1,3 +1,5 @@
+import 'game_invitation.dart';
+import 'game_invitation_sharing.dart';
 import 'dart:math';
 import 'package:share_plus/share_plus.dart';
 
@@ -9,19 +11,23 @@ class DaayakattaiShareService {
     required String gameMode,
     required String hostName,
     required String language,
+    String? playerId,
+    String? playerName,
   }) async {
-    final String appLink = '$_appBaseUrl/join/$channelName';
+    final String appLink = GameInvitationSharing.link(GameInvitation(
+        roomId: channelName, playerId: playerId, playerName: playerName));
     final String message;
 
     if (language == 'tamil') {
-      message = 'வணக்கம்! $hostName உங்களை Daayakattai விளையாட்டிற்கு அழைக்கிறார். '
-          'விளையாட்டு: $gameMode. சேர குறியீடு: $channelName. '
-          'பதிவிறக்கம்: $appLink';
+      message =
+          'வணக்கம்! $hostName உங்களை Daayakattai விளையாட்டிற்கு அழைக்கிறார். '
+          'விளையாட்டு: $gameMode. '
+          'இந்த இணைப்பைத் தொடுங்கள்: $appLink';
     } else {
       // Default to English
       message = 'Hi! $hostName invites you to play Daayakattai. '
-          'Mode: $gameMode. Join code: $channelName. '
-          'Download: $appLink';
+          'Mode: $gameMode. '
+          'Tap to open: $appLink';
     }
 
     await Share.share(message, subject: 'Daayakattai Invite');

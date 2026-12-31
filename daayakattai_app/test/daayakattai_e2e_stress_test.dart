@@ -37,35 +37,19 @@ void main() {
       expect(moves.any((m) => m.kind == MoveKind.deploy), isTrue);
     });
 
-    test('Forfeit Edge Case - 3 consecutive bonus rolls forfeits immediately', () {
-      final mockRand = MockRandom([
-        0, 0, // 12 (bonus)
-        0, 1, // 1 (bonus)
-        2, 3, // 5 (3rd bonus -> forfeit)
-      ]);
-      final game = DaayakattaiGame(mode: GameMode.twoPlayer, random: mockRand);
-
-      game.rollDice(); // 12
-      game.rollDice(); // 1
-      game.rollDice(); // 5 -> triggers forfeit immediately
-      
-      expect(game.currentPlayerIndex, equals(1));
-      expect(game.pendingRolls.isEmpty, isTrue);
-    });
-
     test('Vettu Lock - Branching to inner path requires at least one cut (Vettu)', () {
       final mockRand = MockRandom([0, 1]); // 1
       final game = DaayakattaiGame(mode: GameMode.twoPlayer, random: mockRand);
       final p0 = game.currentPlayer;
 
-      // Put a piece at absolute outer index 13 (Player 0 startOuterIndex is 13)
+      // Put a piece at absolute outer index 0 (Player 0 startOuterIndex is 0)
       game.debugSetupPiece(0, 0, PieceState.outer, outerSteps: 0);
 
       // Verify Player 0 has no Vettu yet
       expect(p0.hasVettu, isFalse);
 
-      // Loop piece to gate (outerSteps = 56)
-      game.debugSetupPiece(0, 0, PieceState.outer, outerSteps: 56);
+      // Loop piece to gate (outerSteps = Board.stepsToHomeEntrance)
+      game.debugSetupPiece(0, 0, PieceState.outer, outerSteps: Board.stepsToHomeEntrance);
       expect(p0.pieces[0].atGate, isTrue);
       
       // Ensure it cannot move to inner without cut
@@ -80,18 +64,18 @@ void main() {
       final p0 = game.players[0];
       final p1 = game.players[1];
 
-      // Form a Jodu pair on outer index 15 (Player 0 starts at index 13 -> outerSteps: 2)
-      game.debugSetupPiece(0, 0, PieceState.outer, outerSteps: 2);
-      game.debugSetupPiece(0, 1, PieceState.outer, outerSteps: 2);
+      // Form a Jodu pair on outer index 5 (Player 0 reaches outerTrack[5] at pathStep 10)
+      game.debugSetupPiece(0, 0, PieceState.outer, pathStep: 10);
+      game.debugSetupPiece(0, 1, PieceState.outer, pathStep: 10);
 
-      expect(p0.pieces[0].outerIndex, equals(15));
-      expect(p0.pieces[1].outerIndex, equals(15));
+      expect(p0.pieces[0].outerIndex, equals(5));
+      expect(p0.pieces[1].outerIndex, equals(5));
 
-      // Player 1 starts at index 27. Place opponent right at index 15 (outerSteps: 44)
-      game.debugSetupPiece(1, 0, PieceState.outer, outerSteps: 44);
+      // Player 1 reaches outer index 5 at pathStep: 5 + (5 - 14 + 56) % 56 = 52
+      game.debugSetupPiece(1, 0, PieceState.outer, pathStep: 52);
 
-      // Verify landing is blocked
-      final targetCoord = Board.outerTrack[15];
+      // Verify landing is blocked on unsafe cell by Jodu pair
+      final targetCoord = Board.outerTrack[5];
       final canLand = game.canLandOn(targetCoord, p1);
       expect(canLand, isFalse);
     });

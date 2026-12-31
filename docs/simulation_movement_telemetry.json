@@ -1,0 +1,791 @@
+[
+  {
+    "step": 1,
+    "phase": "Deployment (Dhayam 1)",
+    "action": "Player 0 deployed Piece 0 to North Gate (5, 7) with Roll 1",
+    "currentPlayer": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Canonical opening: piece enters board at North Gate (5, 7) [outerIndex 13]",
+    "move": {
+      "pieceId": 0,
+      "kind": "deploy",
+      "targetIndex": 0,
+      "rollValue": 1
+    },
+    "waypoints": [
+      {
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "hopCount": 1,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 2,
+    "phase": "Deployment (Vaigal 5)",
+    "action": "Player 0 deployed Piece 1 to North Gate (5, 7) with Roll 5",
+    "currentPlayer": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Traditional opening: second coin released to North Gate (5, 7) [outerIndex 13]",
+    "move": {
+      "pieceId": 1,
+      "kind": "deploy",
+      "targetIndex": 0,
+      "rollValue": 5
+    },
+    "waypoints": [
+      {
+        "x": 5,
+        "y": 5
+      }
+    ],
+    "hopCount": 1,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 3,
+    "phase": "Outer Track Movement",
+    "action": "Player 0 moved Piece 0 forward 4 cells to (6, 12)",
+    "currentPlayer": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 4,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 6,
+              "y": 2
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Continuous movement from North Gate (5, 7) into East arm: (6, 9) -> (6, 10) -> (6, 11) -> (6, 12) [4 waypoints]",
+    "move": {
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 4,
+      "rollValue": 4
+    },
+    "waypoints": [
+      {
+        "x": 6,
+        "y": 5
+      },
+      {
+        "x": 6,
+        "y": 4
+      },
+      {
+        "x": 6,
+        "y": 3
+      },
+      {
+        "x": 6,
+        "y": 2
+      }
+    ],
+    "hopCount": 4,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 4,
+    "phase": "Opponent Deployment",
+    "action": "Player 1 deployed Piece 0 to South Gate (9, 7) with Roll 1",
+    "currentPlayer": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 4,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 6,
+              "y": 2
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 9,
+              "y": 9
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Opponent enters at South Gate (9, 7) [outerIndex 41]",
+    "move": {
+      "pieceId": 0,
+      "kind": "deploy",
+      "targetIndex": 28,
+      "rollValue": 1
+    },
+    "waypoints": [
+      {
+        "x": 9,
+        "y": 9
+      }
+    ],
+    "hopCount": 1,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 5,
+    "phase": "Capture (Vettu)",
+    "action": "Player 0 captured Player 1 at cell (6, 14) using Roll 2!",
+    "currentPlayer": 0,
+    "currentPlayerTeam": 0,
+    "hasVettu": true,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "outer",
+            "outerSteps": 6,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 6,
+              "y": 0
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Piece 0 at (6, 12) hops 2 cells to (6, 14), cutting opponent back to home, unlocking hasVettu=true, and earning extra roll",
+    "move": {
+      "pieceId": 0,
+      "kind": "outerMove",
+      "targetIndex": 6,
+      "rollValue": 2
+    },
+    "waypoints": [
+      {
+        "x": 6,
+        "y": 1
+      },
+      {
+        "x": 6,
+        "y": 0
+      }
+    ],
+    "hopCount": 2,
+    "result": {
+      "cutPieces": [
+        {
+          "owner": 1,
+          "pieceId": 0
+        }
+      ],
+      "extraRollGranted": true,
+      "turnEnded": false
+    }
+  },
+  {
+    "step": 6,
+    "phase": "Inner Track Entry",
+    "action": "Player 0 Piece 0 entered inner path arm with Roll 2",
+    "currentPlayer": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "inner",
+            "outerSteps": 56,
+            "innerIndex": 1,
+            "coordinate": {
+              "x": 1,
+              "y": 7
+            }
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Gate traversal into inner arm: (0, 7) -> (1, 7) [2 hops for Roll 2]",
+    "move": {
+      "pieceId": 0,
+      "kind": "enterInner",
+      "targetIndex": 1,
+      "rollValue": 2
+    },
+    "waypoints": [
+      {
+        "x": 0,
+        "y": 7
+      },
+      {
+        "x": 1,
+        "y": 7
+      }
+    ],
+    "hopCount": 2,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  },
+  {
+    "step": 7,
+    "phase": "Pazham (Center Finish)",
+    "action": "Player 0 Piece 0 completed finish move into Center Home (7, 7) with Roll 1!",
+    "currentPlayer": 1,
+    "currentPlayerTeam": 1,
+    "hasVettu": false,
+    "needsRoll": true,
+    "pendingRolls": [],
+    "consecutiveBonusCount": 0,
+    "isGameOver": false,
+    "pieces": [
+      {
+        "playerId": 0,
+        "teamId": 0,
+        "hasVettu": true,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "finished",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "outer",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": {
+              "x": 5,
+              "y": 5
+            }
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      },
+      {
+        "playerId": 1,
+        "teamId": 1,
+        "hasVettu": false,
+        "pieces": [
+          {
+            "pieceId": 0,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 1,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 2,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          },
+          {
+            "pieceId": 3,
+            "state": "home",
+            "outerSteps": 0,
+            "innerIndex": 0,
+            "coordinate": null
+          }
+        ]
+      }
+    ],
+    "note": "Canonical finish: Piece reaches innerPath boundary and steps into sacred center (7, 7) [Pazham], transitioning to finished state.",
+    "move": {
+      "pieceId": 0,
+      "kind": "finish",
+      "targetIndex": 6,
+      "rollValue": 1
+    },
+    "waypoints": [
+      {
+        "x": 6,
+        "y": 7
+      },
+      {
+        "x": 7,
+        "y": 7
+      }
+    ],
+    "hopCount": 2,
+    "result": {
+      "cutPieces": [],
+      "extraRollGranted": false,
+      "turnEnded": true
+    }
+  }
+]
