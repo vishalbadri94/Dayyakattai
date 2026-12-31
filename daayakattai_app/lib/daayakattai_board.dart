@@ -96,7 +96,9 @@ class DaayakattaiBoardGeometry {
   }
 
   static Rect boardRect(Size size) {
-    final double side = math.min(size.width, size.height) - 16.0;
+    final double minDim = math.min(size.width, size.height);
+    final double margin = (minDim * 0.012).clamp(4.0, 12.0);
+    final double side = minDim - margin * 2;
     if (side <= 0) return Rect.zero;
     return Rect.fromCenter(
       center: Offset(size.width / 2, size.height / 2),
@@ -1613,27 +1615,95 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         (constraints.maxWidth >= 680 &&
             constraints.maxHeight < constraints.maxWidth);
     final hasBank = _game.pendingRolls.isNotEmpty;
-    final reservedHeight = hasBank ? 196.0 : 148.0;
-    final portraitBoardSize = math
-        .min(
-          880.0,
-          math.min(
-            constraints.maxWidth - 12,
-            math.max(220.0, constraints.maxHeight - reservedHeight),
+    final liveAction = _currentLiveActionLabel();
+    if (landscape) {
+      final double sidePanelWidth = constraints.maxWidth >= 1200 ? 236.0 : 212.0;
+      final double landscapeBoardSize = math.max(
+        180.0,
+        math.min(
+          constraints.maxHeight - 8.0,
+          constraints.maxWidth - sidePanelWidth - 16.0,
+        ),
+      );
+      return DecoratedBox(
+        decoration: const BoxDecoration(
+            gradient: RadialGradient(
+                center: Alignment(0, -0.2),
+                radius: 1.15,
+                colors: [Color(0xFF193D32), Color(0xFF0B1F1A)])),
+        child: SafeArea(
+          child: Semantics(
+            liveRegion: true,
+            label: '${_playerDisplayName(_game.currentPlayer.id)}. $liveAction',
+            child: Center(
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+                    child: Center(
+                      child: SizedBox.square(
+                        dimension: landscapeBoardSize,
+                        child: _buildBoardCanvas(),
+                      ),
+                    ),
+                  ),
+                  SizedBox(
+                    width: sidePanelWidth,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 6, 10, 10),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          _buildTableToolbar(embedded: true),
+                          Expanded(
+                            child: Center(
+                              child: SingleChildScrollView(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    _buildTableDice(sidePanel: true),
+                                    if (hasBank) ...[
+                                      const SizedBox(height: 10),
+                                      _buildAvailableMoves(),
+                                    ],
+                                  ],
+                                ),
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           ),
-        )
-        .clamp(220.0, 880.0);
-    final boardDimension = landscape
-        ? math
-            .min(constraints.maxHeight - 68, constraints.maxWidth - 236)
-            .clamp(180.0, 880.0)
-        : portraitBoardSize;
+        ),
+      );
+    }
+
+    final bool tallPortrait = constraints.maxHeight >= 760;
+    final bool showBilingualCompactRoll = constraints.maxWidth >= 380;
+    final double reservedHeight = hasBank
+        ? (tallPortrait ? 196.0 : 188.0)
+        : (tallPortrait ? 142.0 : 134.0);
+    final double portraitBoardSize = math.max(
+      220.0,
+      math.min(
+        constraints.maxWidth - 4.0,
+        constraints.maxHeight - reservedHeight,
+      ),
+    );
     final board = Center(
         child: SizedBox.square(
-      dimension: boardDimension,
+      dimension: portraitBoardSize,
       child: _buildBoardCanvas(),
     ));
-    final liveAction = _currentLiveActionLabel();
     return DecoratedBox(
       decoration: const BoxDecoration(
           gradient: RadialGradient(
@@ -1647,76 +1717,52 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         child: Column(children: [
           _buildTableToolbar(),
           Expanded(
-              child: landscape
-                  ? Row(
+              child: LayoutBuilder(builder: (context, bodyConstraints) {
+            final content = Column(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Expanded(
+                    child: Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 2),
+                        child: board,
+                      ),
+                    ),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 4, 8, 8),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
-                          Expanded(
-                              child: Padding(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(12, 4, 8, 8),
-                                  child: board)),
-                          SizedBox(
-                              width: 212,
-                              child: Center(
-                                child: SingleChildScrollView(
-                                  padding:
-                                      const EdgeInsets.fromLTRB(4, 8, 14, 14),
-                                  child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      crossAxisAlignment:
-                                          CrossAxisAlignment.stretch,
-                                      children: [
-                                        _buildTableDice(sidePanel: true),
-                                        if (hasBank) ...[
-                                          const SizedBox(height: 10),
-                                          _buildAvailableMoves(),
-                                        ],
-                                      ]),
-                                ),
-                              )),
-                        ])
-                  : LayoutBuilder(builder: (context, bodyConstraints) {
-                      final content = Column(
-                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                          crossAxisAlignment: CrossAxisAlignment.stretch,
-                          children: [
-                            Expanded(
-                              child: Center(
-                                child: Padding(
-                                  padding:
-                                      const EdgeInsets.symmetric(horizontal: 6),
-                                  child: board,
-                                ),
-                              ),
-                            ),
-                            Padding(
-                              padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
-                              child: Column(
-                                mainAxisSize: MainAxisSize.min,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  if (hasBank) ...[
-                                    _buildAvailableMoves(),
-                                    const SizedBox(height: 6),
-                                  ],
-                                  _buildTableDice(compact: true),
-                                ],
-                              ),
-                            ),
-                          ]);
-                      final minHeight =
-                          boardDimension + (hasBank ? 138.0 : 88.0);
-                      if (bodyConstraints.maxHeight < minHeight) {
-                        return SingleChildScrollView(
-                          child: SizedBox(
-                            height: minHeight,
-                            child: content,
-                          ),
-                        );
-                      }
-                      return content;
-                    })),
+                        if (hasBank) ...[
+                          _buildAvailableMoves(),
+                          const SizedBox(height: 6),
+                        ],
+                        _buildTableDice(
+                          compact: true,
+                          compactHeight: tallPortrait ? 64.0 : 58.0,
+                          showBilingualCompactRoll: showBilingualCompactRoll,
+                        ),
+                      ],
+                    ),
+                  ),
+                ]);
+            final double minHeight = portraitBoardSize +
+                (hasBank
+                    ? (tallPortrait ? 148.0 : 140.0)
+                    : (tallPortrait ? 94.0 : 86.0));
+            if (bodyConstraints.maxHeight < minHeight) {
+              return SingleChildScrollView(
+                child: SizedBox(
+                  height: minHeight,
+                  child: content,
+                ),
+              );
+            }
+            return content;
+          })),
         ]),
       )),
     );
@@ -1742,10 +1788,12 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     return 'ஒளிரும் காயைத் தொடுங்கள் / Tap a highlighted piece';
   }
 
-  Widget _buildTableToolbar() => SizedBox(
-        height: 48,
+  Widget _buildTableToolbar({bool embedded = false}) => SizedBox(
+        height: 46,
         child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 6),
+          padding: embedded
+              ? EdgeInsets.zero
+              : const EdgeInsets.symmetric(horizontal: 6),
           child: Row(children: [
             _toolbarIconPill(
               tooltip: 'வெளியேறு / Leave game',
@@ -1901,7 +1949,12 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     );
   }
 
-  Widget _buildTableDice({bool compact = false, bool sidePanel = false}) {
+  Widget _buildTableDice({
+    bool compact = false,
+    bool sidePanel = false,
+    double compactHeight = 60.0,
+    bool showBilingualCompactRoll = false,
+  }) {
     final canRoll = _game.needsRoll &&
         !_isDiceRolling &&
         !_moveController.isAnimating &&
@@ -1914,7 +1967,9 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
       child: FilledButton(
         key: const ValueKey('roll-button'),
         style: FilledButton.styleFrom(
-          minimumSize: Size(compact ? 68 : 64, compact ? 60 : 54),
+          minimumSize: Size(
+              compact ? (showBilingualCompactRoll ? 104 : 68) : 64,
+              compact ? compactHeight : 54),
           backgroundColor: canRoll ? _goldInlay : const Color(0xFF2B463C),
           foregroundColor: const Color(0xFF102A23),
           disabledBackgroundColor: const Color(0xFF2B463C),
@@ -1926,7 +1981,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         onPressed: canRoll ? _rollDice : null,
         child: FittedBox(
           fit: BoxFit.scaleDown,
-          child: compact
+          child: compact && !showBilingualCompactRoll
               ? Column(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -1989,10 +2044,10 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
           ? Row(children: [
               Expanded(
                 child: SizedBox(
-                  height: 60,
+                  height: compactHeight,
                   child: DiceAnimationWidget(
                     width: double.infinity,
-                    height: 60,
+                    height: compactHeight,
                     rollValue: _lastRollValue,
                     die1: _die1,
                     die2: _die2,
@@ -2006,9 +2061,18 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
                 ),
               ),
               const SizedBox(width: 8),
-              SizedBox(width: 52, height: 60, child: _buildRollResult(compact: true)),
+              SizedBox(
+                  width: 52,
+                  height: compactHeight,
+                  child: _buildRollResult(compact: true)),
               const SizedBox(width: 8),
-              rollButton,
+              ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: showBilingualCompactRoll ? 104 : 68,
+                  maxWidth: showBilingualCompactRoll ? 128 : 80,
+                ),
+                child: rollButton,
+              ),
             ])
           : Column(
               mainAxisSize: MainAxisSize.min,
