@@ -133,10 +133,19 @@ void main() {
       expect(find.byKey(const ValueKey('current-turn-banner')), findsNothing);
       expect(find.byKey(const ValueKey('roll-button')), findsOneWidget);
       expect(find.byKey(const ValueKey('dice-stage')), findsOneWidget);
-      if (size.width == 412) {
-        final boardFinder = find.byWidgetPredicate(
-            (w) => w is CustomPaint && w.painter is DaayakattaiBoardPainter);
-        expect(tester.getSize(boardFinder).width, greaterThanOrEqualTo(380));
+      final boardFinder = find.byWidgetPredicate(
+          (w) => w is CustomPaint && w.painter is DaayakattaiBoardPainter);
+      final boardSize = tester.getSize(boardFinder);
+      if (size.width == 320) {
+        expect(boardSize.width, greaterThanOrEqualTo(310));
+      } else if (size.width == 412) {
+        expect(boardSize.width, greaterThanOrEqualTo(400));
+      } else if (size.width == 768) {
+        expect(boardSize.width, greaterThanOrEqualTo(750));
+      } else if (size.width == 1024) {
+        expect(boardSize.height, greaterThanOrEqualTo(740));
+      } else if (size.width == 1440) {
+        expect(boardSize.height, greaterThanOrEqualTo(870));
       }
       await tester.runAsync(() async {
         final boundary =
