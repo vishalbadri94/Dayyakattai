@@ -1,8 +1,23 @@
 import 'package:audioplayers/audioplayers.dart';
+import 'package:flutter/foundation.dart' show kIsWeb;
 
 /// Cached, bundled sound effects, available without network access.
 class GameSoundPlayer {
   AudioPlayer? _player;
+
+  Future<void> warmUp(List<String> assets) async {
+    try {
+      await AudioCache.instance.loadAll(assets);
+      if (kIsWeb) {
+        final player = _player ??= AudioPlayer();
+        if (assets.isNotEmpty) {
+          await player.setSource(AssetSource(assets.first));
+        }
+      }
+    } catch (_) {
+      // Ignore platforms or test mocks that do not support audio preloading.
+    }
+  }
 
   Future<void> play(
     String asset, {

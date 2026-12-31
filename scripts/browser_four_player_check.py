@@ -36,7 +36,7 @@ def main():
     args=parser.parse_args()
     result={'scope':'local four-player browser QA, no multiplayer', 'performance':[], 'full_game':{}}
     with sync_playwright() as p:
-        browser=p.chromium.launch(channel='chrome',headless=True)
+        browser=p.chromium.launch(channel='chrome',headless=True,args=['--mute-audio'])
         try:
             if not args.only_performance:
                 context=browser.new_context(viewport={'width':1280,'height':915})

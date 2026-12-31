@@ -1592,12 +1592,26 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
 
   @override
   Widget build(BuildContext context) {
+    final liveAction = _currentLiveActionLabel();
     return Stack(
       children: [
         LayoutBuilder(
           builder: (context, constraints) {
             return _buildGameTable(context, constraints);
           },
+        ),
+        Positioned(
+          left: 0,
+          top: 0,
+          child: IgnorePointer(
+            child: Semantics(
+              liveRegion: true,
+              container: true,
+              label:
+                  '${_playerDisplayName(_game.currentPlayer.id)}. $liveAction',
+              child: const SizedBox(width: 1, height: 1),
+            ),
+          ),
         ),
         if (_showVictoryOverlay) Positioned.fill(child: _buildVictoryOverlay()),
         if (_showHelpOverlay)
@@ -1615,7 +1629,6 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         (constraints.maxWidth >= 680 &&
             constraints.maxHeight < constraints.maxWidth);
     final hasBank = _game.pendingRolls.isNotEmpty;
-    final liveAction = _currentLiveActionLabel();
     if (landscape) {
       final double sidePanelWidth = constraints.maxWidth >= 1200 ? 236.0 : 212.0;
       final double landscapeBoardSize = math.max(
@@ -1632,55 +1645,51 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
                 radius: 1.15,
                 colors: [Color(0xFF193D32), Color(0xFF0B1F1A)])),
         child: SafeArea(
-          child: Semantics(
-            liveRegion: true,
-            label: '${_playerDisplayName(_game.currentPlayer.id)}. $liveAction',
-            child: Center(
-              child: Row(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
-                    child: Center(
-                      child: SizedBox.square(
-                        dimension: landscapeBoardSize,
-                        child: _buildBoardCanvas(),
-                      ),
+          child: Center(
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(6, 4, 10, 4),
+                  child: Center(
+                    child: SizedBox.square(
+                      dimension: landscapeBoardSize,
+                      child: _buildBoardCanvas(),
                     ),
                   ),
-                  SizedBox(
-                    width: sidePanelWidth,
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 6, 10, 10),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildTableToolbar(embedded: true),
-                          Expanded(
-                            child: Center(
-                              child: SingleChildScrollView(
-                                child: Column(
-                                  mainAxisSize: MainAxisSize.min,
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    _buildTableDice(sidePanel: true),
-                                    if (hasBank) ...[
-                                      const SizedBox(height: 10),
-                                      _buildAvailableMoves(),
-                                    ],
+                ),
+                SizedBox(
+                  width: sidePanelWidth,
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 6, 10, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildTableToolbar(embedded: true),
+                        Expanded(
+                          child: Center(
+                            child: SingleChildScrollView(
+                              child: Column(
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment:
+                                    CrossAxisAlignment.stretch,
+                                children: [
+                                  _buildTableDice(sidePanel: true),
+                                  if (hasBank) ...[
+                                    const SizedBox(height: 10),
+                                    _buildAvailableMoves(),
                                   ],
-                                ),
+                                ],
                               ),
                             ),
                           ),
-                        ],
-                      ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
-              ),
+                ),
+              ],
             ),
           ),
         ),
@@ -1711,9 +1720,6 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
               radius: 1.15,
               colors: [Color(0xFF193D32), Color(0xFF0B1F1A)])),
       child: SafeArea(
-          child: Semantics(
-        liveRegion: true,
-        label: '${_playerDisplayName(_game.currentPlayer.id)}. $liveAction',
         child: Column(children: [
           _buildTableToolbar(),
           Expanded(
@@ -1764,7 +1770,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
             return content;
           })),
         ]),
-      )),
+      ),
     );
   }
 
@@ -1962,23 +1968,24 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         !_game.isGameOver;
     final activeColor = _teamColor(_game.currentPlayer.teamId);
 
-    final rollButton = Semantics(
-      label: 'தாயம் எறி / Roll sticks',
-      child: FilledButton(
-        key: const ValueKey('roll-button'),
-        style: FilledButton.styleFrom(
-          minimumSize: Size(
-              compact ? (showBilingualCompactRoll ? 104 : 68) : 64,
-              compact ? compactHeight : 54),
-          backgroundColor: canRoll ? _goldInlay : const Color(0xFF2B463C),
-          foregroundColor: const Color(0xFF102A23),
-          disabledBackgroundColor: const Color(0xFF2B463C),
-          disabledForegroundColor: const Color(0xFFAAB9B0),
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-          shape:
-              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
-        ),
-        onPressed: canRoll ? _rollDice : null,
+    final rollButton = FilledButton(
+      key: const ValueKey('roll-button'),
+      style: FilledButton.styleFrom(
+        minimumSize: Size(
+            compact ? (showBilingualCompactRoll ? 104 : 68) : 64,
+            compact ? compactHeight : 54),
+        backgroundColor: canRoll ? _goldInlay : const Color(0xFF2B463C),
+        foregroundColor: const Color(0xFF102A23),
+        disabledBackgroundColor: const Color(0xFF2B463C),
+        disabledForegroundColor: const Color(0xFFAAB9B0),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+        shape:
+            RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
+      ),
+      onPressed: canRoll ? _rollDice : null,
+      child: Semantics(
+        label: 'தாயம் எறி / Roll sticks',
+        excludeSemantics: true,
         child: FittedBox(
           fit: BoxFit.scaleDown,
           child: compact && !showBilingualCompactRoll
