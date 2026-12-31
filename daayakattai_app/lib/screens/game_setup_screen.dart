@@ -540,7 +540,7 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                                         'அணி ${teamId + 1} / Team ${teamId + 1}',
                                         style: TextStyle(
                                           color: Color.lerp(
-                                              seatColor, Colors.white, 0.45),
+                                              seatColor, Colors.white, 0.60),
                                           fontSize: 13,
                                           fontWeight: FontWeight.w600,
                                         ),
@@ -740,9 +740,11 @@ class _GameSetupScreenState extends State<GameSetupScreen> {
                     ),
                     Text(
                       mode.formationLabel,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 14,
-                        color: Color(0xFFB8C7BE),
+                        color: selected
+                            ? const Color(0xFFF5EEDD)
+                            : const Color(0xFFB8C7BE),
                         fontWeight: FontWeight.w500,
                       ),
                     ),

@@ -385,6 +385,31 @@ void main() {
     }
   });
 
+  testWidgets('Two-team mode uses Green arm label on Team 2 home',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    await tester.pumpWidget(const MaterialApp(
+      home: DaayakattaiBoard(
+        initialMode: GameMode.fourPlayerTeams,
+        coinsPerPlayer: 4,
+      ),
+    ));
+    await tester.pump();
+    final arm2Home = find.ancestor(
+      of: find.byKey(const ValueKey('home-name-2')),
+      matching: find.byType(Semantics),
+    );
+    final label = tester.widget<Semantics>(arm2Home.first).properties.label ?? '';
+    expect(label, contains('Green home.'));
+    expect(label, isNot(contains('Blue home.')));
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('App still opens through onboarding', (tester) async {
     await tester.pumpWidget(const DaayakattaiApp());
     await tester.pump(const Duration(seconds: 2));

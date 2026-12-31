@@ -401,7 +401,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
             pos = Offset(cx - radial, cy + colOffset);
             break;
         }
-        final color = _teamColor(finished[i].owner.teamId);
+        final color = _teamColor(finished[i].owner.armIndex);
         canvas.drawCircle(
           pos + const Offset(0, 1.0),
           pipR,
@@ -663,7 +663,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
 
   void _drawActivePlayerYard(
       Canvas canvas, Rect boardRect, double cellW, double cellH) {
-    final activeColour = _teamColor(game.currentPlayer.teamId);
+    final activeColour = _teamColor(game.currentPlayer.armIndex);
     final trayPath = _cornerYardPath(boardRect, cellW, cellH, activeArm);
 
     // Soft outer gold aura
@@ -1069,7 +1069,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
             );
 
             // Render brass-and-lacquer coin at airborne center
-            final Color marbleColor = _teamColor(player.teamId);
+            final Color marbleColor = _teamColor(player.armIndex);
             final bool isSelected = validPieceKeys.contains(key);
             _drawMarble(canvas, center, scaledR, marbleColor, isSelected,
                 skipDefaultShadow: true, hasVettu: player.hasVettu);
@@ -1082,7 +1082,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
           piecesByCell.putIfAbsent(center, () => []).add(MapEntry(key, piece));
         } else {
           final double radius = cellW * 0.36;
-          final Color marbleColor = _teamColor(player.teamId);
+          final Color marbleColor = _teamColor(player.armIndex);
           final bool isSelected = validPieceKeys.contains(key);
 
           // If movable piece at home, also highlight destination gate cell on board
@@ -1121,7 +1121,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
             baseCenter + Offset(stackOffset, stackOffset);
 
         final double radius = cellW * 0.33;
-        final Color marbleColor = _teamColor(piece.owner.teamId);
+        final Color marbleColor = _teamColor(piece.owner.armIndex);
         final bool isSelected = validPieceKeys.contains(key);
         final int sameTeamStack = stackCountByTeam[piece.owner.teamId] ?? 1;
         final bool isTopOfPair = sameTeamStack >= 2 && i == entries.length - 1;
@@ -1955,7 +1955,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         !_moveController.isAnimating &&
         !_isCurrentPlayerNpc() &&
         !_game.isGameOver;
-    final activeColor = _teamColor(_game.currentPlayer.teamId);
+    final activeColor = _teamColor(_game.currentPlayer.armIndex);
 
     final rollButton = FilledButton(
       key: const ValueKey('roll-button'),
@@ -2333,7 +2333,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         'Blue',
         'Green',
         'Purple'
-      ][player.teamId % 4]} home.',
+      ][player.armIndex % 4]} home.',
       child: IgnorePointer(
           child: Container(
         key: ValueKey('home-name-$arm'),
@@ -2351,7 +2351,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
               : null,
           borderRadius: BorderRadius.circular(10),
           border: Border.all(
-              color: active ? _goldInlay : _teamColor(player.teamId),
+              color: active ? _goldInlay : _teamColor(player.armIndex),
               width: active ? 3 : 1),
         ),
         child: FittedBox(
@@ -2456,7 +2456,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
       _audio.speakTurn(_playerDisplayName(_game.currentPlayer.id));
       _showToast(
         '▶ ${_playerDisplayName(_game.currentPlayer.id)}',
-        accent: _teamColor(_game.currentPlayer.teamId),
+        accent: _teamColor(_game.currentPlayer.armIndex),
         duration: const Duration(milliseconds: 1300),
       );
     }
@@ -2477,7 +2477,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         _audio.playBonusRollSound();
         _showToast(
           '$_lastRollValue! மீண்டும் எறி / Roll again',
-          accent: _teamColor(_game.currentPlayer.teamId),
+          accent: _teamColor(_game.currentPlayer.armIndex),
           duration: const Duration(milliseconds: 1300),
         );
       }
@@ -2524,7 +2524,11 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
 
   Widget _buildVictoryOverlay() {
     final winningTeamId = _game.winningTeamId ?? 0;
-    final winnerColor = _teamColor(winningTeamId);
+    final winningArm = _game.teams
+        .firstWhere((t) => t.teamId == winningTeamId,
+            orElse: () => _game.teams.first)
+        .armIndex;
+    final winnerColor = _teamColor(winningArm);
     final rankings = _game.finishedRankings;
 
     return AnimatedBuilder(
@@ -2621,7 +2625,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
                           ],
                         ),
                         child: Text(
-                          DaayakattaiTeam.values[winningTeamId % 4].label,
+                          DaayakattaiTeam.values[winningArm % 4].label,
                           style: TextStyle(
                             fontSize: 18,
                             fontWeight: FontWeight.bold,
@@ -2649,7 +2653,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
                             '\u{1F949}'
                           ]; // gold/silver/bronze
                           final pColor =
-                              _teamColor(_game.players[playerId].teamId);
+                              _teamColor(_game.players[playerId].armIndex);
                           return Padding(
                             padding: const EdgeInsets.symmetric(vertical: 3),
                             child: Row(
@@ -2839,7 +2843,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
               : _selectedRollValue);
       final move = _pendingMove!;
       final movingPlayer = move.playerId;
-      final movingTeam = _game.players[movingPlayer].teamId;
+      final movingArm = _game.players[movingPlayer].armIndex;
       final fromCell = _activeFromCell;
       final lastWaypoint = _activeMoveWaypoints.isNotEmpty
           ? _activeMoveWaypoints.last
@@ -2879,7 +2883,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         _audio.speakCut();
         _showToast(
           'வெட்டு! மீண்டும் எறி / Cut! Roll again',
-          accent: _teamColor(movingTeam),
+          accent: _teamColor(movingArm),
         );
       } else if (move.kind == MoveKind.finish) {
         HapticFeedback.mediumImpact();
@@ -2900,7 +2904,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
           _audio.speakTurn(_playerDisplayName(_game.currentPlayer.id));
           _showToast(
             '▶ ${_playerDisplayName(_game.currentPlayer.id)}',
-            accent: _teamColor(_game.currentPlayer.teamId),
+            accent: _teamColor(_game.currentPlayer.armIndex),
             duration: const Duration(milliseconds: 1300),
           );
         } else {
