@@ -31,7 +31,8 @@ void main() {
     await tester.tap(play);
     await tester.pumpAndSettle();
     expect(find.byType(DaayakattaiBoard), findsOneWidget);
-    expect(find.textContaining('Roll the sticks'), findsOneWidget);
+    expect(find.byKey(const ValueKey('current-turn-banner')), findsNothing);
+    expect(find.byKey(const ValueKey('roll-button')), findsOneWidget);
     expect(tester.takeException(), isNull);
     await tester.pumpWidget(const SizedBox.shrink());
   });

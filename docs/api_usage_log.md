@@ -22,3 +22,5 @@ This log is automatically updated by the `scripts/hybrid_codegen.py` pipeline to
 | 2026-09-17 00:39:40 | DeepSeek | deepseek-v4-pro | 4163 | 12654 | $0.030002 |
 | 2026-09-17 00:47:18 | DeepSeek | deepseek-v4-pro | 5354 | 22353 | $0.051898 |
 | 2026-09-17 15:01:18 | DeepSeek | deepseek-v4-pro | 17213 | 24000 | $0.062027 |
+| 2026-12-31 12:59:59 | DeepSeek | deepseek-flash | 905 | 8000 | $0.002367 |
+| 2026-12-31 13:00:58 | DeepSeek | deepseek-flash | 880 | 2300 | $0.000767 |

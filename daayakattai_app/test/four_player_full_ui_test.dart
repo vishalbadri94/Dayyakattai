@@ -63,15 +63,20 @@ void main() {
         while (!game.isGameOver && actions++ < 4000) {
           final player = game.currentPlayer;
           observedTurns.add(player.id);
-          final banner = find.descendant(
-              of: find.byKey(const ValueKey('current-turn-banner')),
+          expect(find.byKey(const ValueKey('current-turn-banner')), findsNothing,
+              reason: 'Permanent top turn banner must stay removed');
+          final activeHomeText = find.descendant(
+              of: find.byKey(ValueKey('home-name-${player.armIndex % 4}')),
               matching: find.byType(Text));
           expect(
-              tester.widgetList<Text>(banner).any(
+              tester.widgetList<Text>(activeHomeText).any(
                   (t) => (t.data ?? '').contains('Player ${player.id + 1}')),
               isTrue,
               reason:
-                  'Banner must name the actual current player at action $actions');
+                  'Active home nameplate must name the actual current player at action $actions');
+          expect(painter().activeArm, player.armIndex % 4,
+              reason:
+                  'Painter must track the current active arm at action $actions');
           for (var arm = 0; arm < 4; arm++) {
             final home = tester
                 .widget<Container>(find.byKey(ValueKey('home-name-$arm')));
@@ -191,7 +196,7 @@ void main() {
         }
         await tester.pump(const Duration(milliseconds: 100));
         await tester.pump(const Duration(milliseconds: 900));
-        expect(find.textContaining('Game complete'), findsWidgets);
+        expect(find.textContaining('வெற்றி!'), findsOneWidget);
         expect(saved.values.any((v) => v.contains('winnerTeamId')), isTrue,
             reason: 'Completed match must be persisted');
         final history = jsonDecode(saved['daayakattai_matches']!) as List;
@@ -217,4 +222,37 @@ void main() {
       }, timeout: const Timeout(Duration(minutes: 10)));
     }
   }
+
+  test('Board painter repaints when active player changes (ISS-007)', () {
+    final game = DaayakattaiGame(mode: GameMode.fourPlayer, random: Random(7));
+    final first = DaayakattaiBoardPainter(
+      game: game,
+      validPieceKeys: const {},
+      pulse: 0,
+    );
+    game.debugSetupGameState(currentPlayerIndex: 2, rollingPhase: true);
+    final second = DaayakattaiBoardPainter(
+      game: game,
+      validPieceKeys: const {},
+      pulse: 0,
+    );
+    expect(first.activeArm, 0);
+    expect(second.activeArm, 2);
+    expect(second.shouldRepaint(first), isTrue);
+
+    final same = DaayakattaiBoardPainter(
+      game: game,
+      validPieceKeys: const {},
+      pulse: 0,
+    );
+    expect(same.shouldRepaint(second), isFalse);
+
+    game.debugSetupPiece(2, 0, PieceState.outer, pathStep: 4);
+    final moved = DaayakattaiBoardPainter(
+      game: game,
+      validPieceKeys: const {},
+      pulse: 0,
+    );
+    expect(moved.shouldRepaint(same), isTrue);
+  });
 }

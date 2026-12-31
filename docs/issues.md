@@ -9,7 +9,7 @@ Central backlog of known defects, quality gaps, missing features, and security i
 | Priority | Open | Focus |
 |---|---:|---|
 | P0 | 4 | Real online multiplayer, server-validated invitations, mobile/HTTPS targets, live voice |
-| P1 | 6 | Graphics quality, compact roll-sticks layout, turn-highlight bug, performance, audio/haptics, device playtest |
+| P1 | 5 | Graphics quality (Phase 1 done), compact roll-sticks layout (improved), performance, audio/haptics (partial), device playtest (`ISS-007` fixed) |
 | P2 | 6 | Team rules decision, save/resume, board refactor, NPC AI, outdated docs/clutter, Git token security |
 
 ---
@@ -49,25 +49,24 @@ Central backlog of known defects, quality gaps, missing features, and security i
 ## P1 — Graphics Quality, Layout Space, Gameplay Bugs & Feel
 
 ### ISS-005 — Game graphics not yet at high-quality commercial standard
-- **Status:** Open
+- **Status:** In Progress (Phase 1 + Phase 2 Chess/Ludo polish verified in captures; device review open)
 - **Area:** Visual Design / Rendering
-- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `docs/captures/four_player_midgame.png`
-- **Problem:** Board surface, cells, nameplate boxes, and marble pawns look flat and utilitarian compared to commercial board games. Lacks on-board outer-path direction arrows, clear destination previews when selecting a banked roll, and a visible badge showing which pieces have unlocked *Vettu* (eligible for the inner track).
-- **Acceptance criteria:** Richer board craftsmanship and piece styling that stays legible at phone size and 150% text scale; clear directional flow cues, destination preview highlights, and *Vettu*-unlocked piece markers verified by inspected screenshots.
+- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `docs/captures/redesign_game_412.png`, `docs/captures/redesign_midgame_412.png`, `docs/captures/redesign_game_1440.png`
+- **Done:** Rosewood/teak bezel with carved wood-grain lines and brass clasps; radial emerald felt; alternating warm ivory & toasted sandalwood chessboard tiles; lotus/kolam safe cells; jewel-tinted inner runways; clockwise outer-path chevrons; central *Pazham* sanctuary medallion with finished-piece team pips; 3D sculpted brass-and-lacquer pawns (bronze pedestal base, gold bezel, enameled dome, *Vettu* 4-point star, *Jodu* count badge); Chess/Lichess tactical cues (last-move amber glaze, legal target dots, pulsing crimson-gold capture rings); L-notched corner yard trays; expanding landing/capture ripple + damped capture micro-shake; `ui.Picture` static-layer caching.
+- **Remaining:** Physical-device visual & frame-pacing review (`ISS-008`, `ISS-010`).
 
 ### ISS-006 — Roll-sticks / dice UI occupies too much screen space
-- **Status:** Open
+- **Status:** Improved (automated + screenshot verified — pending user/device approval)
 - **Area:** Layout / Responsive UX
 - **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `daayakattai_app/lib/widgets/dice_animation_widget.dart`
-- **Problem:** On phone layouts the dice stage plus large roll button/card below the board consume excessive vertical space (~30% of viewport height), shrinking the game board. On desktop/tablet the side panel also dedicates oversized space to the roll sticks and redundant label boxes.
-- **Acceptance criteria:** Compact, space-efficient dice tray / inline roll control on both phone and desktop that keeps touch targets large (≥48 dp) and labels readable at 150% text while giving noticeably more viewport area to the board; verified across 320 px, 412 px, 768 px, and 1280 px+ captures.
+- **Done:** Removed the permanent top turn banner (`current-turn-banner`), slimmed top chrome to a borderless 48 px row with circular pill icons, replaced persistent turn text with transient floating toast popups + live-region semantics + active home nameplate icon/glow, and compacted the roll sticks + result + Roll button into a single space-efficient dock (board now fills 400×400 px on 412×915 phone and 832×832 px on 1440×900 desktop).
+- **Remaining:** User visual sign-off, live browser check (`four_player_browser.dart`), and physical-device comfort review.
 
 ### ISS-007 — Stale home-quadrant turn highlight bug
-- **Status:** Open
+- **Status:** Fixed (automated + screenshot verified)
 - **Area:** Rendering Bug
-- **Location:** `daayakattai_app/lib/daayakattai_board.dart` (`DaayakattaiBoardPainter.shouldRepaint`, lines ~677–684)
-- **Problem:** In `docs/captures/four_player_turn_412.png`, the banner and gold nameplate indicate **Player 3's turn**, while the highlighted gold-bordered home quadrant is drawn on **Player 1 (top-left)**. `shouldRepaint` omits `game.currentPlayer.armIndex` / `currentPlayerIndex` and piece/bank state comparisons.
-- **Acceptance criteria:** `shouldRepaint` accurately repaints whenever active player, team, piece positions, or highlight sets change; regression test and updated browser capture confirm banner, nameplate, and home quadrant always agree.
+- **Location:** `daayakattai_app/lib/daayakattai_board.dart` (`DaayakattaiBoardPainter.shouldRepaint`)
+- **Fix:** Added immutable `activePlayerIndex`, `activeArm`, and `pieceSnapshot` fields to `DaayakattaiBoardPainter`, compared full `validPieceKeys` via `setEquals`, and verified with the new `shouldRepaint` regression test in `daayakattai_app/test/four_player_full_ui_test.dart` plus all 4 full UI matches and updated `redesign_game_*.png` captures.
 
 ### ISS-008 — Cold first-roll performance hitch (649.8 ms)
 - **Status:** Open
@@ -77,11 +76,11 @@ Central backlog of known defects, quality gaps, missing features, and security i
 - **Acceptance criteria:** Profile and eliminate the cold-roll spike so target hardware and browser samples stay smooth; document before/after timings without concurrent build load.
 
 ### ISS-009 — Thin audio & zero haptic feedback
-- **Status:** Open
+- **Status:** Implemented (automated verified; physical-speaker & device feel review open)
 - **Area:** Audio / Game Feel
-- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `daayakattai_app/assets/audio/`
-- **Problem:** Zero `HapticFeedback` calls exist in `daayakattai_board.dart`. Only two synthetic sound clips (`brass_toss.wav`, `piece_tap.wav`) are bundled; capture (*Vettu*), bonus roll (`1/5/6/12`), safe cell (*Malai*), and victory SFX are missing.
-- **Acceptance criteria:** Distinct, subtle SFX for key game events plus respectful haptic feedback on supported devices, gated by existing sound/preference settings.
+- **Location:** `daayakattai_app/lib/daayakattai_board.dart`, `daayakattai_app/lib/services/daayakattai_audio_service.dart`, `daayakattai_app/lib/services/game_sound_player.dart`, `daayakattai_app/assets/audio/`, `scripts/generate_brass_audio.py`
+- **Done:** DeepSeek Flash (`deepseek-flash`) expanded `scripts/generate_brass_audio.py` to generate 4 headroom-safe (`peak <= 0.82`) event WAVs alongside the existing two (`brass_toss.wav`, `piece_tap.wav`): `capture_vettu.wav`, `bonus_chime.wav`, `piece_finish.wav`, and `victory_fanfare.wav`. Added playback-rate pitch variation for repeated taps/captures, tiered event playback, and `HapticFeedback` (medium on roll/finish, heavy on capture).
+- **Remaining:** Physical speaker/headphone listening check and real-device haptic review (`ISS-010`).
 
 ### ISS-010 — No physical-device or senior/grandparent playtest yet
 - **Status:** Open

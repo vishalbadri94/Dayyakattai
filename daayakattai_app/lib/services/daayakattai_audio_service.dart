@@ -1,6 +1,7 @@
 import 'package:flutter_tts/flutter_tts.dart';
 import 'package:flutter/foundation.dart';
 import 'dart:async';
+import 'dart:math' as math;
 import 'game_sound_player.dart';
 import 'daayakattai_storage_service.dart';
 
@@ -15,6 +16,7 @@ class DaayakattaiAudioService {
 
   final FlutterTts _flutterTts = FlutterTts();
   final GameSoundPlayer _sounds = GameSoundPlayer();
+  final math.Random _sfxRandom = math.Random();
   bool _isInitialized = false;
   bool _isSpeaking = false;
 
@@ -107,14 +109,43 @@ class DaayakattaiAudioService {
     }
   }
 
-  Future<void> playMarbleTapSound() => _playEffect('audio/piece_tap.wav');
+  Future<void> playMarbleTapSound() => _playEffect(
+        'audio/piece_tap.wav',
+        volume: 0.62,
+        rate: 0.96 + _sfxRandom.nextDouble() * 0.08,
+      );
 
   Future<void> playDiceRollSound() => _playEffect('audio/brass_toss.wav');
 
-  Future<void> _playEffect(String asset) async {
+  Future<void> playCaptureSound() => _playEffect(
+        'audio/capture_vettu.wav',
+        volume: 0.78,
+        rate: 0.97 + _sfxRandom.nextDouble() * 0.06,
+      );
+
+  Future<void> playBonusRollSound() => _playEffect(
+        'audio/bonus_chime.wav',
+        volume: 0.68,
+      );
+
+  Future<void> playPieceFinishSound() => _playEffect(
+        'audio/piece_finish.wav',
+        volume: 0.74,
+      );
+
+  Future<void> playVictoryFanfare() => _playEffect(
+        'audio/victory_fanfare.wav',
+        volume: 0.80,
+      );
+
+  Future<void> _playEffect(
+    String asset, {
+    double volume = 0.65,
+    double rate = 1.0,
+  }) async {
     try {
       if (!await DaayakattaiStorageService.getSoundEnabled()) return;
-      await _sounds.play(asset);
+      await _sounds.play(asset, volume: volume, rate: rate);
     } catch (e) {
       debugPrint('Sound playback unavailable: $e');
     }

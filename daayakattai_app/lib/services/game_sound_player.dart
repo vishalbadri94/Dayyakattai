@@ -4,10 +4,19 @@ import 'package:audioplayers/audioplayers.dart';
 class GameSoundPlayer {
   AudioPlayer? _player;
 
-  Future<void> play(String asset) async {
+  Future<void> play(
+    String asset, {
+    double volume = 0.65,
+    double rate = 1.0,
+  }) async {
     final player = _player ??= AudioPlayer();
     await player.stop();
-    await player.play(AssetSource(asset), volume: .65);
+    try {
+      await player.setPlaybackRate(rate);
+    } catch (_) {
+      // Ignore platforms or test mocks that do not support playback rate.
+    }
+    await player.play(AssetSource(asset), volume: volume);
   }
 
   Future<void> dispose() async {

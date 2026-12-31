@@ -17,6 +17,7 @@ class DiceAnimationWidget extends StatefulWidget {
   final bool showPrompt;
   final double? width;
   final double? height;
+  final Color? accentColor;
 
   const DiceAnimationWidget({
     super.key,
@@ -30,6 +31,7 @@ class DiceAnimationWidget extends StatefulWidget {
     this.showPrompt = true,
     this.width,
     this.height,
+    this.accentColor,
   });
 
   @override
@@ -207,34 +209,38 @@ class _DiceAnimationWidgetState extends State<DiceAnimationWidget>
           builder: (context, child) {
             final double containerW = widget.width ?? 320.0;
             final double containerH = widget.height ?? 115.0;
+            final activeHighlight = widget.canRoll && !_isRolling;
+            final rimColor = activeHighlight
+                ? (widget.accentColor ?? const Color(0xFFF5CD54))
+                : const Color(0xFFD4AF37).withValues(alpha: 0.35);
             final stage = Container(
               key: const ValueKey('dice-stage'),
               width: containerW,
               height: containerH,
               decoration: BoxDecoration(
-                gradient: const LinearGradient(
-                  begin: Alignment.topCenter,
-                  end: Alignment.bottomCenter,
+                gradient: const RadialGradient(
+                  center: Alignment(0, -0.25),
+                  radius: 1.1,
                   colors: [
-                    Color(0xFF21483C),
-                    Color(0xFF17382E),
-                    Color(0xFF17382E),
+                    Color(0xFF214B3E),
+                    Color(0xFF132E25),
+                    Color(0xFF0D201A),
                   ],
                 ),
-                borderRadius: BorderRadius.circular(16),
+                borderRadius: BorderRadius.circular(14),
                 border: Border.all(
-                  color: widget.canRoll && !_isRolling
+                  color: activeHighlight
                       ? const Color(0xFFF5CD54)
-                      : const Color(0xFFD4AF37).withOpacity(0.35),
-                  width: widget.canRoll && !_isRolling ? 1.8 : 1.0,
+                      : const Color(0xFFD4AF37).withValues(alpha: 0.35),
+                  width: activeHighlight ? 1.8 : 1.0,
                 ),
                 boxShadow: [
                   BoxShadow(
-                    color: widget.canRoll && !_isRolling
-                        ? const Color(0xFFF5CD54).withOpacity(0.2)
-                        : Colors.black.withOpacity(0.5),
-                    blurRadius: 12,
-                    spreadRadius: widget.canRoll && !_isRolling ? 2 : 1,
+                    color: activeHighlight
+                        ? rimColor.withValues(alpha: 0.35)
+                        : Colors.black.withValues(alpha: 0.45),
+                    blurRadius: activeHighlight ? 12 : 8,
+                    spreadRadius: activeHighlight ? 1.5 : 0.5,
                   ),
                 ],
               ),

@@ -12,6 +12,7 @@ Read `docs/game_brief.md` for rules and `docs/game_delivery.md` for priorities a
 - For networking, validate invitations and moves on the server; URL player IDs/names are not authorization. Verify using two independent clients and include reconnect testing before calling online play complete.
 - Use `scripts/check_game.ps1` for the selected regression suite. `-BuildWeb` adds a release build; `-Browser` exercises invitations against the locally served release. Browser checks require a current build and the preview server.
 - Track open defects and tasks in `docs/issues.md` and log every milestone commit/push in `docs/push_log.md`.
+- Follow `.agents/rules/deepseek-routing.md`: delegate simpler non-UI tasks to DeepSeek (`deepseek-flash`) via `scripts/deepseek_task_runner.py --once`; handle complex tasks, UI/graphics, verification, and reviews on the Antigravity Orchestrator using powerful models (Gemini Neon, Claude Opus, etc., monitoring quota limits regularly).
 - Preserve unrelated working-tree changes. Review as one agent unless the user authorizes delegation.
 
 These are lightweight project practices, not an installation of Claude Code Game Studios. Do not introduce its permission hooks, command names, or agent hierarchy implicitly.

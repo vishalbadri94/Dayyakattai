@@ -130,7 +130,14 @@ void main() {
           )));
       await tester.pump(const Duration(milliseconds: 500));
       expect(tester.takeException(), isNull);
-      expect(find.textContaining('Roll the sticks'), findsOneWidget);
+      expect(find.byKey(const ValueKey('current-turn-banner')), findsNothing);
+      expect(find.byKey(const ValueKey('roll-button')), findsOneWidget);
+      expect(find.byKey(const ValueKey('dice-stage')), findsOneWidget);
+      if (size.width == 412) {
+        final boardFinder = find.byWidgetPredicate(
+            (w) => w is CustomPaint && w.painter is DaayakattaiBoardPainter);
+        expect(tester.getSize(boardFinder).width, greaterThanOrEqualTo(380));
+      }
       await tester.runAsync(() async {
         final boundary =
             key.currentContext!.findRenderObject() as RenderRepaintBoundary;
@@ -195,6 +202,74 @@ void main() {
       await tester.pumpWidget(const SizedBox.shrink());
     });
   }
+  testWidgets('Mid-game Chess+Ludo visual cues render cleanly at 412',
+      (tester) async {
+    tester.view.physicalSize = const Size(412, 915);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(() {
+      tester.view.resetPhysicalSize();
+      tester.view.resetDevicePixelRatio();
+    });
+    final key = GlobalKey();
+    await tester.pumpWidget(RepaintBoundary(
+        key: key,
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: ThemeData.dark(useMaterial3: true).copyWith(
+              textTheme: ThemeData.dark().textTheme.apply(
+                  fontFamily: 'Preview',
+                  fontFamilyFallback: ['TamilPreview'])),
+          home: const Scaffold(
+              body: DaayakattaiBoard(initialMode: GameMode.fourPlayer)),
+        )));
+    await tester.pump(const Duration(milliseconds: 300));
+    final canvas = find.byWidgetPredicate(
+        (w) => w is CustomPaint && w.painter is DaayakattaiBoardPainter);
+    final painterBefore =
+        tester.widget<CustomPaint>(canvas).painter! as DaayakattaiBoardPainter;
+    final game = painterBefore.game;
+    // Set up realistic mid-game tactical state:
+    // - Red has Vettu unlocked, piece 0 at step 10 (outer track) and piece 1 finished
+    // - Blue has a Jodu pair (pieces 0 & 1) at step 8
+    // - Green has a vulnerable single piece at Red's step 14 (4 steps ahead of Red piece 0)
+    game.players[0].hasVettu = true;
+    game.debugSetupPiece(0, 0, PieceState.outer, pathStep: 10);
+    game.debugSetupPiece(0, 1, PieceState.finished);
+    game.debugSetupPiece(1, 0, PieceState.outer, pathStep: 8);
+    game.debugSetupPiece(1, 1, PieceState.outer, pathStep: 8);
+    final redTargetCoord = game.players[0].fullPath[14];
+    final greenStepForRedTarget =
+        game.players[2].fullPath.indexOf(redTargetCoord);
+    expect(greenStepForRedTarget, greaterThanOrEqualTo(6));
+    expect(Board.malaiCells.contains(redTargetCoord), isFalse);
+    game.debugSetupPiece(2, 0, PieceState.outer,
+        pathStep: greenStepForRedTarget);
+    // Give Red banked rolls [4, 2] and trigger highlight recalculation via tapping bank chip
+    game.debugSetupGameState(
+        currentPlayerIndex: 0, rollingPhase: false, customRolls: [4, 2]);
+    // ignore: invalid_use_of_protected_member
+    tester.state(find.byType(DaayakattaiBoard)).setState(() {});
+    await tester.pump();
+    await tester.tap(find.widgetWithText(OutlinedButton, '4'));
+    await tester.pump(const Duration(milliseconds: 120));
+    final painterAfter =
+        tester.widget<CustomPaint>(canvas).painter! as DaayakattaiBoardPainter;
+    expect(painterAfter.legalDestinations, isNotEmpty);
+    expect(painterAfter.captureDestinations, isNotEmpty);
+    expect(tester.takeException(), isNull);
+    await tester.runAsync(() async {
+      final boundary =
+          key.currentContext!.findRenderObject() as RenderRepaintBoundary;
+      final picture = await boundary.toImage();
+      final bytes = await picture.toByteData(format: ui.ImageByteFormat.png);
+      final file = File('../docs/captures/redesign_midgame_412.png');
+      file.parent.createSync(recursive: true);
+      file.writeAsBytesSync(bytes!.buffer.asUint8List());
+      picture.dispose();
+    });
+    await tester.pumpWidget(const SizedBox.shrink());
+  });
+
   testWidgets('App still opens through onboarding', (tester) async {
     await tester.pumpWidget(const DaayakattaiApp());
     await tester.pump(const Duration(seconds: 2));

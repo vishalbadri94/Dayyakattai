@@ -119,6 +119,22 @@ Map<String, dynamic> snapshot() {
       'y': point.dy
     };
   }
+  final activeHomeKey = ValueKey('home-name-${game.currentPlayer.armIndex % 4}');
+  final activeHomeTexts = <String>[];
+  void collectHomeTexts(Element element) {
+    final widget = element.widget;
+    if (widget is Container && widget.key == activeHomeKey) {
+      void collectInner(Element child) {
+        final cw = child.widget;
+        if (cw is Text && cw.data != null) activeHomeTexts.add(cw.data!);
+        child.visitChildren(collectInner);
+      }
+      element.visitChildren(collectInner);
+      return;
+    }
+    element.visitChildren(collectHomeTexts);
+  }
+  collectHomeTexts(context);
   return {
     'pointer': lastPointer==null?null:[lastPointer!.dx,lastPointer!.dy],
     'ready': true,
@@ -132,8 +148,8 @@ Map<String, dynamic> snapshot() {
     'candidate': candidate,
     'rankings': game.finishedRankings,
     'winner': game.winningTeamId,
-    'banner': texts.where((t) => t.contains('YOUR TURN')).toList(),
-    'victory': texts.any((t) => t.contains('Game complete')),
+    'banner': activeHomeTexts,
+    'victory': texts.any((t) => t.contains('வெற்றி!')),
     'pieces': game.players
         .map((p) =>
             p.pieces.map((c) => '${c.state.name}:${c.pathStep}').toList())

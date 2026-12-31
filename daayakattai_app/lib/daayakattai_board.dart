@@ -1,7 +1,9 @@
 import 'dart:async';
 import 'dart:math' as math;
+import 'dart:ui' as ui;
 import 'package:flutter/material.dart';
-import 'package:flutter/foundation.dart' show kDebugMode;
+import 'package:flutter/foundation.dart' show kDebugMode, setEquals;
+import 'package:flutter/services.dart' show HapticFeedback;
 import 'daayakattai_engine.dart';
 import 'services/daayakattai_storage_service.dart';
 import 'services/daayakattai_audio_service.dart';
@@ -15,8 +17,6 @@ const int _gridSize = 15;
 // Table palette: ivory playing cells, restrained brass accents, distinct player colours.
 
 const Color _cellMapleLight = Color(0xFFF7EBD3); // Blond maple wood inlay
-const Color _cellMapleDark = Color(0xFFEAD5AE); // Aged maple shading
-const Color _cellBorder = Color(0xFF63745B); // Burnt-wood pyrography border
 
 const Color _goldInlay = Color(0xFFD8BB83); // Warm 22k gold inlay
 
@@ -174,6 +174,19 @@ class DaayakattaiBoardPainter extends CustomPainter {
   final List<BoardCoordinate>? moveWaypoints;
   final double moveProgress;
   final BoardCoordinate? destinationHighlight;
+  final ui.Picture? cachedBoardPicture;
+  final Size? cachedBoardSize;
+  final int activePlayerIndex;
+  final int activeArm;
+  final String pieceSnapshot;
+  final BoardCoordinate? lastMoveFrom;
+  final BoardCoordinate? lastMoveTo;
+  final Set<BoardCoordinate> legalDestinations;
+  final Set<BoardCoordinate> captureDestinations;
+  final BoardCoordinate? impactCoord;
+  final bool impactIsCapture;
+  final double impactProgress;
+  final String? badgeFontFamily;
 
   DaayakattaiBoardPainter({
     required this.game,
@@ -184,21 +197,260 @@ class DaayakattaiBoardPainter extends CustomPainter {
     this.moveWaypoints,
     this.moveProgress = 0.0,
     this.destinationHighlight,
-  });
+    this.cachedBoardPicture,
+    this.cachedBoardSize,
+    this.lastMoveFrom,
+    this.lastMoveTo,
+    this.legalDestinations = const {},
+    this.captureDestinations = const {},
+    this.impactCoord,
+    this.impactIsCapture = false,
+    this.impactProgress = 0.0,
+    this.badgeFontFamily,
+  })  : activePlayerIndex = game.currentPlayerIndex,
+        activeArm = game.currentPlayer.armIndex % 4,
+        pieceSnapshot = _computePieceSnapshot(game);
+
+  static String _computePieceSnapshot(DaayakattaiGame game) {
+    final buf = StringBuffer();
+    for (final p in game.players) {
+      buf
+        ..write(p.id)
+        ..write(p.hasVettu ? 'V:' : ':');
+      for (final c in p.pieces) {
+        buf
+          ..write(c.state.index)
+          ..write(',')
+          ..write(c.pathStep)
+          ..write(';');
+      }
+    }
+    return buf.toString();
+  }
+
+  /// Renders the static wood frame, felt surface, cells, safe lotus tiles,
+  /// inner-lane tints, outer direction chevrons, center sanctuary, and
+  /// recessed home pockets. Cached into a [ui.Picture] by the board widget.
+  static void drawStaticBoard(Canvas canvas, Size size, int coinsPerPlayer) {
+    final Rect boardRect = DaayakattaiBoardGeometry.boardRect(size);
+    if (boardRect == Rect.zero) return;
+    final double cellW = boardRect.width / _gridSize;
+    final double cellH = boardRect.height / _gridSize;
+
+    _drawTableSurfaceStatic(canvas, boardRect, cellW);
+    _drawHomePocketsStatic(canvas, boardRect, cellW, cellH, coinsPerPlayer);
+    _drawGridCellsStatic(canvas, boardRect, cellW, cellH);
+    _drawDirectionChevronsStatic(canvas, boardRect, cellW, cellH);
+    _drawCenterHomeSquareStatic(canvas, boardRect, cellW, cellH);
+  }
 
   @override
   void paint(Canvas canvas, Size size) {
     final Rect boardRect = DaayakattaiBoardGeometry.boardRect(size);
+    if (boardRect == Rect.zero) return;
     final double cellW = boardRect.width / _gridSize;
     final double cellH = boardRect.height / _gridSize;
 
-    _drawTableSurface(canvas, boardRect, cellW);
+    if (cachedBoardPicture != null && cachedBoardSize == size) {
+      canvas.drawPicture(cachedBoardPicture!);
+    } else {
+      drawStaticBoard(canvas, size, game.coinsPerPlayer);
+    }
 
-    _drawPlayerYards(canvas, boardRect, cellW, cellH);
-    _drawGridCells(canvas, boardRect, cellW, cellH);
-    _drawCenterHomeSquare(canvas, boardRect, cellW, cellH);
+    _drawActivePlayerYard(canvas, boardRect, cellW, cellH);
+    _drawLastMoveGlaze(canvas, boardRect, cellW, cellH);
     _drawPieces(canvas, boardRect, cellW, cellH);
+    _drawSanctuaryFinishedPips(canvas, boardRect, cellW, cellH);
+    _drawLegalDestinations(canvas, boardRect, cellW, cellH);
     _drawDestinationHighlight(canvas, boardRect, cellW, cellH);
+    _drawImpactRipple(canvas, boardRect, cellW, cellH);
+  }
+
+  void _drawLastMoveGlaze(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    final glazeFill = Paint()
+      ..color = const Color(0xFFFFCA45).withValues(alpha: 0.24);
+    final glazeRim = Paint()
+      ..color = const Color(0xFFFFDF7A).withValues(alpha: 0.62)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.1;
+
+    for (final coord in [lastMoveFrom, lastMoveTo]) {
+      if (coord == null ||
+          coord.x < 0 ||
+          coord.y < 0 ||
+          coord.x >= _gridSize ||
+          coord.y >= _gridSize) {
+        continue;
+      }
+      if (coord.x >= 6 && coord.x <= 8 && coord.y >= 6 && coord.y <= 8) {
+        continue;
+      }
+      final cellRect = Rect.fromLTWH(
+        boardRect.left + coord.y * cellW,
+        boardRect.top + coord.x * cellH,
+        cellW,
+        cellH,
+      ).deflate(0.8);
+      canvas.drawRect(cellRect, glazeFill);
+      canvas.drawRect(cellRect.deflate(0.6), glazeRim);
+    }
+  }
+
+  void _drawLegalDestinations(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    if (legalDestinations.isEmpty) return;
+    for (final coord in legalDestinations) {
+      if (coord.x < 0 ||
+          coord.y < 0 ||
+          coord.x >= _gridSize ||
+          coord.y >= _gridSize) {
+        continue;
+      }
+      final center = DaayakattaiBoardGeometry.cellCenter(
+          boardRect, coord.x, coord.y);
+      if (captureDestinations.contains(coord)) {
+        // Chess/Lichess-inspired pulsing capture ring around vulnerable opponent piece
+        final ringR = cellW * (0.41 + 0.04 * pulse);
+        canvas.drawCircle(
+          center,
+          ringR,
+          Paint()
+            ..color = const Color(0xFFFF5A5F).withValues(alpha: 0.35 + 0.25 * pulse)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(4.0, cellW * 0.14)
+            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+        );
+        canvas.drawCircle(
+          center,
+          ringR,
+          Paint()
+            ..color = const Color(0xFFFF5A5F).withValues(alpha: 0.92)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = math.max(2.2, cellW * 0.085),
+        );
+        canvas.drawCircle(
+          center,
+          ringR - math.max(1.2, cellW * 0.04),
+          Paint()
+            ..color = const Color(0xFFFFE599).withValues(alpha: 0.78)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.9,
+        );
+      } else {
+        // Chess.com-inspired calm legal destination dot
+        final dotR = math.max(3.5, cellW * 0.16);
+        canvas.drawCircle(
+          center,
+          dotR,
+          Paint()..color = const Color(0xFF1A4334).withValues(alpha: 0.44),
+        );
+        canvas.drawCircle(
+          center,
+          dotR,
+          Paint()
+            ..color = const Color(0xFFFFE5A0).withValues(alpha: 0.78)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0,
+        );
+      }
+    }
+  }
+
+  void _drawSanctuaryFinishedPips(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    final centerRect = Rect.fromLTWH(
+      boardRect.left + 6 * cellW,
+      boardRect.top + 6 * cellH,
+      3 * cellW,
+      3 * cellH,
+    );
+    final cx = centerRect.center.dx;
+    final cy = centerRect.center.dy;
+    final pipR = math.max(2.8, cellW * 0.14);
+
+    for (int arm = 0; arm < 4; arm++) {
+      final finished = game.players
+          .where((p) => p.armIndex % 4 == arm)
+          .expand((p) => p.pieces)
+          .where((c) => c.state == PieceState.finished)
+          .toList();
+      if (finished.isEmpty) continue;
+
+      final count = finished.length;
+      final spacing = pipR * 2.35;
+      final dist = cellW * 1.16;
+      for (int i = 0; i < count; i++) {
+        final colOffset = (i % 3 - (math.min(count, 3) - 1) / 2.0) * spacing;
+        final rowLayer = i ~/ 3;
+        final radial = dist - rowLayer * pipR * 2.15;
+        final Offset pos;
+        switch (arm) {
+          case 0: // North
+            pos = Offset(cx + colOffset, cy - radial);
+            break;
+          case 1: // East
+            pos = Offset(cx + radial, cy + colOffset);
+            break;
+          case 2: // South
+            pos = Offset(cx + colOffset, cy + radial);
+            break;
+          default: // West
+            pos = Offset(cx - radial, cy + colOffset);
+            break;
+        }
+        final color = _teamColor(finished[i].owner.teamId);
+        canvas.drawCircle(
+          pos + const Offset(0, 1.0),
+          pipR,
+          Paint()..color = Colors.black.withValues(alpha: 0.35),
+        );
+        canvas.drawCircle(
+          pos,
+          pipR,
+          Paint()..color = const Color(0xFFF6DF99),
+        );
+        canvas.drawCircle(
+          pos,
+          pipR * 0.72,
+          Paint()..color = color,
+        );
+      }
+    }
+  }
+
+  void _drawImpactRipple(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    if (impactCoord == null || impactProgress <= 0.0 || impactProgress >= 1.0) {
+      return;
+    }
+    final center = DaayakattaiBoardGeometry.cellCenter(
+        boardRect, impactCoord!.x, impactCoord!.y);
+    final eased = 1.0 - math.pow(1.0 - impactProgress, 3).toDouble();
+    final fade = (1.0 - impactProgress).clamp(0.0, 1.0);
+    final maxR = impactIsCapture ? cellW * 1.35 : cellW * 0.85;
+    final radius = cellW * 0.25 + maxR * eased;
+    final color = impactIsCapture
+        ? const Color(0xFFFF6B6B)
+        : const Color(0xFFFFE596);
+    canvas.drawCircle(
+      center,
+      radius,
+      Paint()
+        ..color = color.withValues(alpha: 0.72 * fade)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = (impactIsCapture ? 3.8 : 2.2) * fade,
+    );
+    if (impactIsCapture) {
+      canvas.drawCircle(
+        center,
+        radius * 0.68,
+        Paint()
+          ..color = const Color(0xFFFFE082).withValues(alpha: 0.55 * fade)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.0 * fade,
+      );
+    }
   }
 
   void _drawDestinationHighlight(
@@ -209,9 +461,8 @@ class DaayakattaiBoardPainter extends CustomPainter {
       destinationHighlight!.x,
       destinationHighlight!.y,
     );
-    final double size = cellW * 0.32;
+    final double size = cellW * 0.34;
 
-    // Gold diamond marker
     final Path diamond = Path()
       ..moveTo(center.dx, center.dy - size)
       ..lineTo(center.dx + size, center.dy)
@@ -220,86 +471,240 @@ class DaayakattaiBoardPainter extends CustomPainter {
       ..close();
 
     final Paint glowPaint = Paint()
-      ..color = const Color(0xFFFFD700).withValues(alpha: 0.5 + 0.3 * pulse)
+      ..color = const Color(0xFFFFD700).withValues(alpha: 0.45 + 0.3 * pulse)
       ..maskFilter = MaskFilter.blur(BlurStyle.normal, 4.0 + 2.0 * pulse);
     canvas.drawPath(diamond, glowPaint);
 
     final Paint fillPaint = Paint()
-      ..color = const Color(0xFFFFD700).withValues(alpha: 0.85);
+      ..color = const Color(0xFFFFDC73).withValues(alpha: 0.9);
     canvas.drawPath(diamond, fillPaint);
 
     final Paint borderPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.7)
+      ..color = Colors.white.withValues(alpha: 0.85)
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1.2;
     canvas.drawPath(diamond, borderPaint);
   }
 
-  void _drawTableSurface(Canvas canvas, Rect boardRect, double cellW) {
-    final surface =
-        RRect.fromRectAndRadius(boardRect, Radius.circular(cellW * .55));
-    canvas.drawRRect(surface, Paint()..color = const Color(0xFF21483C));
+  static void _drawTableSurfaceStatic(
+      Canvas canvas, Rect boardRect, double cellW) {
+    final outerRadius = Radius.circular(cellW * .65);
+    final frameRect = boardRect.inflate(cellW * .16);
+    final frame = RRect.fromRectAndRadius(frameRect, outerRadius);
+
+    // Subtle grounded board shadow
     canvas.drawRRect(
-        surface.deflate(cellW * .12),
-        Paint()
-          ..color = const Color(0xFF6A8265)
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
+      frame.shift(Offset(0, cellW * .12)),
+      Paint()
+        ..color = Colors.black.withValues(alpha: 0.45)
+        ..maskFilter = MaskFilter.blur(BlurStyle.normal, cellW * .25),
+    );
+
+    // Carved rosewood/teak outer bezel
+    canvas.drawRRect(
+      frame,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFF52321E), Color(0xFF2B190E), Color(0xFF422616)],
+        ).createShader(frameRect),
+    );
+
+    // Subtle carved wood-grain lines inside the bezel border
+    final grainLight = Paint()
+      ..color = const Color(0xFF8C5B38).withValues(alpha: 0.22)
+      ..strokeWidth = 0.8;
+    final grainDark = Paint()
+      ..color = const Color(0xFF1A0E07).withValues(alpha: 0.25)
+      ..strokeWidth = 0.8;
+    for (int i = 0; i < 6; i++) {
+      final frac = (i + 0.5) / 6.0;
+      final gy = frameRect.top + frameRect.height * frac;
+      canvas.drawLine(Offset(frameRect.left + cellW * .18, gy),
+          Offset(frameRect.right - cellW * .18, gy), i.isEven ? grainLight : grainDark);
+    }
+
+    // Thin inlaid brass rim
+    canvas.drawRRect(
+      frame.deflate(cellW * .04),
+      Paint()
+        ..color = const Color(0xFFD9B468).withValues(alpha: 0.55)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(1.0, cellW * .035),
+    );
+
+    // Small brass corner rivets/clasps
+    final rivetPaint = Paint()..color = const Color(0xFFE7C77E);
+    final rivetOffset = cellW * .22;
+    final rivetR = math.max(1.8, cellW * .055);
+    for (final pt in [
+      Offset(frameRect.left + rivetOffset, frameRect.top + rivetOffset),
+      Offset(frameRect.right - rivetOffset, frameRect.top + rivetOffset),
+      Offset(frameRect.left + rivetOffset, frameRect.bottom - rivetOffset),
+      Offset(frameRect.right - rivetOffset, frameRect.bottom - rivetOffset),
+    ]) {
+      canvas.drawCircle(pt, rivetR, rivetPaint);
+    }
+
+    // Deep emerald felt playing surface
+    final surface =
+        RRect.fromRectAndRadius(boardRect, Radius.circular(cellW * .48));
+    canvas.drawRRect(
+      surface,
+      Paint()
+        ..shader = const RadialGradient(
+          center: Alignment.center,
+          radius: 0.9,
+          colors: [Color(0xFF235243), Color(0xFF173A2F), Color(0xFF102A22)],
+        ).createShader(boardRect),
+    );
+
+    // Inner muted gold hairline frame
+    canvas.drawRRect(
+      surface.deflate(cellW * .1),
+      Paint()
+        ..color = const Color(0xFFD8BB83).withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
   }
 
-  void _drawPlayerYards(
-      Canvas canvas, Rect boardRect, double cellW, double cellH) {
-    final activeArm = game.currentPlayer.armIndex % 4;
-    final activeColour = _teamColor(game.currentPlayer.teamId);
-    final home = Rect.fromLTWH(
-        boardRect.left + (activeArm == 0 || activeArm == 3 ? .18 : 9.3) * cellW,
-        boardRect.top + (activeArm < 2 ? .18 : 9.3) * cellH,
-        5.5 * cellW,
-        5.5 * cellH);
-    final highlight =
-        RRect.fromRectAndRadius(home, Radius.circular(cellW * .45));
-    canvas.drawRRect(
-        highlight, Paint()..color = activeColour.withValues(alpha: .22));
-    canvas.drawRRect(
-        highlight,
-        Paint()
-          ..color = _goldInlay
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = math.max(2.5, cellW * .065));
+  static Path _cornerYardPath(
+      Rect boardRect, double cellW, double cellH, int arm) {
+    final right = arm == 1 || arm == 2;
+    final bottom = arm == 2 || arm == 3;
+    Offset pt(double gx, double gy) {
+      final x = right ? _gridSize - gx : gx;
+      final y = bottom ? _gridSize - gy : gy;
+      return Offset(boardRect.left + x * cellW, boardRect.top + y * cellH);
+    }
+
+    // L-shaped yard hugging coins + nameplate while cleanly notching out the junction cell (5,5)
+    final p0 = pt(0.22, 0.22);
+    final p1 = pt(5.82, 0.22);
+    final p2 = pt(5.82, 4.86);
+    final p3 = pt(4.86, 4.86);
+    final p4 = pt(4.86, 5.82);
+    final p5 = pt(0.22, 5.82);
+
+    return _roundedPolygon([p0, p1, p2, p3, p4, p5], cellW * 0.34,
+        notchIndex: 3, notchRadius: cellW * 0.22);
+  }
+
+  static Path _roundedPolygon(List<Offset> pts, double radius,
+      {int? notchIndex, double? notchRadius}) {
+    final path = Path();
+    final n = pts.length;
+    for (int i = 0; i < n; i++) {
+      final prev = pts[(i - 1 + n) % n];
+      final curr = pts[i];
+      final next = pts[(i + 1) % n];
+      final r = (i == notchIndex && notchRadius != null) ? notchRadius : radius;
+      final v1 = prev - curr;
+      final v2 = next - curr;
+      final d1 = v1.distance;
+      final d2 = v2.distance;
+      final clamped = math.min(r, math.min(d1, d2) * 0.45);
+      final start = curr + v1 / d1 * clamped;
+      final end = curr + v2 / d2 * clamped;
+      if (i == 0) {
+        path.moveTo(start.dx, start.dy);
+      } else {
+        path.lineTo(start.dx, start.dy);
+      }
+      path.quadraticBezierTo(curr.dx, curr.dy, end.dx, end.dy);
+    }
+    return path..close();
+  }
+
+  static void _drawHomePocketsStatic(Canvas canvas, Rect boardRect,
+      double cellW, double cellH, int coinsPerPlayer) {
     for (int arm = 0; arm < 4; arm++) {
       final colour = DaayakattaiBoardGeometry.teamColor(arm);
-      final active = arm == game.currentPlayer.armIndex % 4;
-      for (int piece = 0; piece < game.coinsPerPlayer; piece++) {
+      final trayPath = _cornerYardPath(boardRect, cellW, cellH, arm);
+      canvas.drawPath(
+        trayPath,
+        Paint()..color = const Color(0xFF0E251E).withValues(alpha: 0.55),
+      );
+      canvas.drawPath(
+        trayPath,
+        Paint()
+          ..color = colour.withValues(alpha: 0.38)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.2,
+      );
+
+      for (int piece = 0; piece < coinsPerPlayer; piece++) {
         final center =
             DaayakattaiBoardGeometry.homePieceOffset(boardRect, arm, piece);
         canvas.drawCircle(
-            center, cellW * .47, Paint()..color = const Color(0xFF16362C));
+          center,
+          cellW * .46,
+          Paint()
+            ..shader = const RadialGradient(
+              center: Alignment(0.25, 0.25),
+              colors: [Color(0xFF1A3E32), Color(0xFF0D211B)],
+            ).createShader(Rect.fromCircle(center: center, radius: cellW * .46)),
+        );
         canvas.drawCircle(
-            center,
-            cellW * .47,
-            Paint()
-              ..color = active
-                  ? colour.withValues(alpha: .8)
-                  : const Color(0xFF4E6B57)
-              ..style = PaintingStyle.stroke
-              ..strokeWidth = active ? 1.8 : 1);
+          center,
+          cellW * .46,
+          Paint()
+            ..color = const Color(0xFF51705E)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.0,
+        );
       }
     }
   }
 
-  void _drawGridCells(
+  void _drawActivePlayerYard(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    final activeColour = _teamColor(game.currentPlayer.teamId);
+    final trayPath = _cornerYardPath(boardRect, cellW, cellH, activeArm);
+
+    // Soft outer gold aura
+    canvas.drawPath(
+      trayPath,
+      Paint()
+        ..color = _goldInlay.withValues(alpha: 0.28)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(5.0, cellW * .16)
+        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4.0),
+    );
+    // Team-tinted yard fill
+    canvas.drawPath(
+        trayPath, Paint()..color = activeColour.withValues(alpha: .22));
+    // Crisp gold double border
+    canvas.drawPath(
+        trayPath,
+        Paint()
+          ..color = const Color(0xFFFFDE8A)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = math.max(2.6, cellW * .075));
+
+    // Highlight active player's pocket rings
+    for (int piece = 0; piece < game.coinsPerPlayer; piece++) {
+      final center =
+          DaayakattaiBoardGeometry.homePieceOffset(boardRect, activeArm, piece);
+      canvas.drawCircle(
+        center,
+        cellW * .46,
+        Paint()
+          ..color = _goldInlay.withValues(alpha: 0.72)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
+  }
+
+  static void _drawGridCellsStatic(
       Canvas canvas, Rect boardRect, double cellW, double cellH) {
     for (int row = 0; row < _gridSize; row++) {
       for (int col = 0; col < _gridSize; col++) {
-        // Skip unused corners
-        if (DaayakattaiBoardGeometry.isUnusedCorner(row, col)) {
-          continue;
-        }
-
-        // Skip center home square (rows 6-8, cols 6-8)
-        if (row >= 6 && row <= 8 && col >= 6 && col <= 8) {
-          continue;
-        }
+        if (DaayakattaiBoardGeometry.isUnusedCorner(row, col)) continue;
+        if (row >= 6 && row <= 8 && col >= 6 && col <= 8) continue;
 
         final Rect cellRect = Rect.fromLTWH(
           boardRect.left + col * cellW,
@@ -310,12 +715,25 @@ class DaayakattaiBoardPainter extends CustomPainter {
 
         final Paint cellPaint = Paint();
         final Paint borderPaint = Paint()
-          ..color = _cellBorder
+          ..color = const Color(0xFF4A3623).withValues(alpha: 0.65)
           ..style = PaintingStyle.stroke
-          ..strokeWidth = 1.2;
+          ..strokeWidth = 0.9;
 
-        // Check for safe cells / junctions
         if (DaayakattaiBoardGeometry.isSafeCrossCell(row, col)) {
+          if (row == 5 && col == 5) {
+            _drawDualSafeCell(canvas, cellRect, _safePurple, _safeRed, borderPaint);
+            continue;
+          } else if (row == 5 && col == 9) {
+            _drawDualSafeCell(canvas, cellRect, _safeBlue, _safeRed, borderPaint);
+            continue;
+          } else if (row == 9 && col == 5) {
+            _drawDualSafeCell(canvas, cellRect, _safePurple, _safeGreen, borderPaint);
+            continue;
+          } else if (row == 9 && col == 9) {
+            _drawDualSafeCell(canvas, cellRect, _safeBlue, _safeGreen, borderPaint);
+            continue;
+          }
+
           Color safeColor;
           if ((row == 0 && col == 7) || (row == 5 && col == 7)) {
             safeColor = _safeRed;
@@ -325,115 +743,233 @@ class DaayakattaiBoardPainter extends CustomPainter {
             safeColor = _safeBlue;
           } else if ((row == 14 && col == 7) || (row == 9 && col == 7)) {
             safeColor = _safeGreen;
-          } else if (row == 5 && col == 5) {
-            // Dual-color junction (Purple & Red)
-            cellPaint.shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_safePurple, _safeRed],
-            ).createShader(cellRect);
-            canvas.drawRect(cellRect, cellPaint);
-            _drawDiagonalX(canvas, cellRect);
-            canvas.drawRect(cellRect, borderPaint);
-            continue;
-          } else if (row == 5 && col == 9) {
-            // Dual-color junction (Blue & Red)
-            cellPaint.shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_safeBlue, _safeRed],
-            ).createShader(cellRect);
-            canvas.drawRect(cellRect, cellPaint);
-            _drawDiagonalX(canvas, cellRect);
-            canvas.drawRect(cellRect, borderPaint);
-            continue;
-          } else if (row == 9 && col == 5) {
-            // Dual-color junction (Purple & Green)
-            cellPaint.shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_safePurple, _safeGreen],
-            ).createShader(cellRect);
-            canvas.drawRect(cellRect, cellPaint);
-            _drawDiagonalX(canvas, cellRect);
-            canvas.drawRect(cellRect, borderPaint);
-            continue;
-          } else if (row == 9 && col == 9) {
-            // Dual-color junction (Blue & Green)
-            cellPaint.shader = LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_safeBlue, _safeGreen],
-            ).createShader(cellRect);
-            canvas.drawRect(cellRect, cellPaint);
-            _drawDiagonalX(canvas, cellRect);
-            canvas.drawRect(cellRect, borderPaint);
-            continue;
           } else {
             safeColor = _cellMapleLight;
           }
 
-          cellPaint.color = safeColor;
-          canvas.drawRect(cellRect, cellPaint);
-          _drawDiagonalX(canvas, cellRect);
-        } else {
-          // Regular cell - warm blond maple wood veneer inlay
           cellPaint.shader = LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: const [_cellMapleLight, _cellMapleDark],
+            colors: [
+              Color.lerp(safeColor, Colors.white, 0.14)!,
+              safeColor,
+              Color.lerp(safeColor, Colors.black, 0.22)!,
+            ],
           ).createShader(cellRect);
           canvas.drawRect(cellRect, cellPaint);
+          _drawSafeLotusMotif(canvas, cellRect);
+        } else {
+          // Subtle jewel tint for each arm's central runway lane
+          Color? laneTint;
+          if (col == 7 && row >= 1 && row <= 4) {
+            laneTint = _safeRed;
+          } else if (row == 7 && col >= 10 && col <= 13) {
+            laneTint = _safeBlue;
+          } else if (col == 7 && row >= 10 && row <= 13) {
+            laneTint = _safeGreen;
+          } else if (row == 7 && col >= 1 && col <= 4) {
+            laneTint = _safePurple;
+          }
+
+          // Chessboard-inspired alternating warm ivory & toasted sandalwood tiles
+          final bool isDarkSquare = (row + col).isOdd;
+          final Color baseLight =
+              isDarkSquare ? const Color(0xFFEFE0BC) : const Color(0xFFF9EED7);
+          final Color baseDark =
+              isDarkSquare ? const Color(0xFFDFC89A) : const Color(0xFFEEDBB6);
+          final light = laneTint == null
+              ? baseLight
+              : Color.lerp(baseLight, laneTint, isDarkSquare ? 0.26 : 0.20)!;
+          final dark = laneTint == null
+              ? baseDark
+              : Color.lerp(baseDark, laneTint, isDarkSquare ? 0.32 : 0.26)!;
+          cellPaint.shader = LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [light, dark],
+          ).createShader(cellRect);
+          canvas.drawRect(cellRect, cellPaint);
+
+          // Subtle bevel highlight inside top-left edges
+          final bevel = Paint()
+            ..color = Colors.white.withValues(alpha: 0.35)
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 0.7;
+          canvas.drawLine(cellRect.topLeft, cellRect.topRight, bevel);
+          canvas.drawLine(cellRect.topLeft, cellRect.bottomLeft, bevel);
+
+          if (laneTint != null) {
+            // Subtle center diamond ornament along the inner runway
+            final c = cellRect.center;
+            final s = cellRect.width * 0.14;
+            final d = Path()
+              ..moveTo(c.dx, c.dy - s)
+              ..lineTo(c.dx + s, c.dy)
+              ..lineTo(c.dx, c.dy + s)
+              ..lineTo(c.dx - s, c.dy)
+              ..close();
+            canvas.drawPath(d, Paint()..color = laneTint.withValues(alpha: 0.3));
+          }
         }
 
-        // Draw crisp burnt-wood pyrography cell boundary
         canvas.drawRect(cellRect, borderPaint);
       }
     }
   }
 
-  void _drawDiagonalX(Canvas canvas, Rect cellRect) {
-    // Burnt-wood dark X
-    final Paint darkXPaint = Paint()
-      ..color = _cellBorder
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2.0;
-    canvas.drawLine(cellRect.topLeft, cellRect.bottomRight, darkXPaint);
-    canvas.drawLine(cellRect.topRight, cellRect.bottomLeft, darkXPaint);
-
-    // Fine gold center filament
-    final Paint goldXPaint = Paint()
-      ..color = _goldInlay.withValues(alpha: 0.85)
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 0.8;
-    canvas.drawLine(cellRect.topLeft, cellRect.bottomRight, goldXPaint);
-    canvas.drawLine(cellRect.topRight, cellRect.bottomLeft, goldXPaint);
+  static void _drawDualSafeCell(Canvas canvas, Rect cellRect, Color first,
+      Color second, Paint borderPaint) {
+    final p = Paint()
+      ..shader = LinearGradient(
+        begin: Alignment.topLeft,
+        end: Alignment.bottomRight,
+        colors: [
+          Color.lerp(first, Colors.white, 0.08)!,
+          Color.lerp(second, Colors.black, 0.12)!,
+        ],
+      ).createShader(cellRect);
+    canvas.drawRect(cellRect, p);
+    _drawSafeLotusMotif(canvas, cellRect);
+    canvas.drawRect(cellRect, borderPaint);
   }
 
-  void _drawCenterHomeSquare(
+  static void _drawSafeLotusMotif(Canvas canvas, Rect cellRect) {
+    // Crisp gold diagonal filigree X
+    final goldX = Paint()
+      ..color = const Color(0xFFFFDF8E).withValues(alpha: 0.85)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = math.max(0.8, cellRect.width * 0.04);
+    final inset = cellRect.deflate(cellRect.width * 0.1);
+    canvas.drawLine(inset.topLeft, inset.bottomRight, goldX);
+    canvas.drawLine(inset.topRight, inset.bottomLeft, goldX);
+
+    // Inner kolam / lotus diamond star
+    final c = cellRect.center;
+    final r = cellRect.width * 0.24;
+    final diamond = Path()
+      ..moveTo(c.dx, c.dy - r)
+      ..lineTo(c.dx + r, c.dy)
+      ..lineTo(c.dx, c.dy + r)
+      ..lineTo(c.dx - r, c.dy)
+      ..close();
+    canvas.drawPath(
+      diamond,
+      Paint()
+        ..color = const Color(0xFFFFE5A0).withValues(alpha: 0.32)
+        ..style = PaintingStyle.fill,
+    );
+    canvas.drawPath(diamond, goldX);
+    canvas.drawCircle(
+      c,
+      cellRect.width * 0.065,
+      Paint()..color = const Color(0xFFFFE8A8),
+    );
+  }
+
+  static void _drawDirectionChevronsStatic(
+      Canvas canvas, Rect boardRect, double cellW, double cellH) {
+    // Draw subtle clockwise directional chevrons at the midpoints of each outer arm edge
+    final paint = Paint()
+      ..color = const Color(0xFF4F3822).withValues(alpha: 0.38)
+      ..style = PaintingStyle.stroke
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..strokeWidth = math.max(1.1, cellW * 0.06);
+
+    const sampleIndices = [2, 5, 11, 16, 19, 25, 30, 33, 39, 44, 47, 53];
+    for (final idx in sampleIndices) {
+      final a = Board.outerTrack[idx % Board.outerLength];
+      final b = Board.outerTrack[(idx + 1) % Board.outerLength];
+      final from = DaayakattaiBoardGeometry.cellCenter(boardRect, a.x, a.y);
+      final to = DaayakattaiBoardGeometry.cellCenter(boardRect, b.x, b.y);
+      final dir = to - from;
+      final angle = math.atan2(dir.dy, dir.dx);
+      final center = from;
+      final size = cellW * 0.16;
+
+      canvas.save();
+      canvas.translate(center.dx, center.dy);
+      canvas.rotate(angle);
+      final chev = Path()
+        ..moveTo(-size * 0.6, -size)
+        ..lineTo(size * 0.6, 0)
+        ..lineTo(-size * 0.6, size);
+      canvas.drawPath(chev, paint);
+      canvas.restore();
+    }
+  }
+
+  static void _drawCenterHomeSquareStatic(
       Canvas canvas, Rect boardRect, double cellW, double cellH) {
     final rect = Rect.fromLTWH(boardRect.left + 6 * cellW,
             boardRect.top + 6 * cellH, 3 * cellW, 3 * cellH)
         .deflate(.5);
-    canvas.drawRect(rect, Paint()..color = const Color(0xFFE5D3AA));
+    // Warm champagne-gold sanctuary backdrop
     canvas.drawRect(
-        rect,
-        Paint()
-          ..color = _cellBorder
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 1);
-    final paint = Paint()
-      ..color = const Color(0xFF526A50)
+      rect,
+      Paint()
+        ..shader = const RadialGradient(
+          colors: [Color(0xFFF6E7BE), Color(0xFFE3C88B), Color(0xFFCFA962)],
+          stops: [0.0, 0.62, 1.0],
+        ).createShader(rect),
+    );
+    // Four subtle directional team corner triangles hinting at the 4 sanctuary entrances
+    final cx = rect.center.dx;
+    final cy = rect.center.dy;
+    const triAlpha = 0.22;
+    void drawTri(Offset a, Offset b, Color c) {
+      final path = Path()
+        ..moveTo(cx, cy)
+        ..lineTo(a.dx, a.dy)
+        ..lineTo(b.dx, b.dy)
+        ..close();
+      canvas.drawPath(path, Paint()..color = c.withValues(alpha: triAlpha));
+    }
+
+    drawTri(rect.topLeft, rect.topRight, _safeRed);
+    drawTri(rect.topRight, rect.bottomRight, _safeBlue);
+    drawTri(rect.bottomRight, rect.bottomLeft, _safeGreen);
+    drawTri(rect.bottomLeft, rect.topLeft, _safePurple);
+
+    // Double inlaid border
+    canvas.drawRect(
+      rect,
+      Paint()
+        ..color = const Color(0xFF4A311F)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.4,
+    );
+    canvas.drawRect(
+      rect.deflate(cellW * .12),
+      Paint()
+        ..color = const Color(0xFF9C7228).withValues(alpha: 0.7)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 1.0,
+    );
+
+    // Layered 8-petal lotus mandala
+    final petalFill = Paint()..color = const Color(0xFF1F4E3E).withValues(alpha: 0.16);
+    final petalStroke = Paint()
+      ..color = const Color(0xFF1E493A)
       ..style = PaintingStyle.stroke
-      ..strokeWidth = math.max(1, cellW * .04);
+      ..strokeWidth = math.max(1.0, cellW * .042);
     for (int petal = 0; petal < 8; petal++) {
       final angle = petal * math.pi / 4;
       final center =
-          rect.center + Offset(math.cos(angle), math.sin(angle)) * cellW * .38;
-      canvas.drawCircle(center, cellW * .26, paint);
+          rect.center + Offset(math.cos(angle), math.sin(angle)) * cellW * .42;
+      canvas.drawCircle(center, cellW * .27, petalFill);
+      canvas.drawCircle(center, cellW * .27, petalStroke);
     }
     canvas.drawCircle(
-        rect.center, cellW * .18, Paint()..color = const Color(0xFF526A50));
+      rect.center,
+      cellW * .26,
+      Paint()..color = const Color(0xFF1D483A),
+    );
+    canvas.drawCircle(
+      rect.center,
+      cellW * .15,
+      Paint()..color = const Color(0xFFF5D88A),
+    );
   }
 
   void _drawPieces(Canvas canvas, Rect boardRect, double cellW, double cellH) {
@@ -527,11 +1063,11 @@ class DaayakattaiBoardPainter extends CustomPainter {
               shadowPaint,
             );
 
-            // Render 3D glass marble at airborne center
+            // Render brass-and-lacquer coin at airborne center
             final Color marbleColor = _teamColor(player.teamId);
             final bool isSelected = validPieceKeys.contains(key);
             _drawMarble(canvas, center, scaledR, marbleColor, isSelected,
-                skipDefaultShadow: true);
+                skipDefaultShadow: true, hasVettu: player.hasVettu);
             continue;
           }
         }
@@ -540,7 +1076,7 @@ class DaayakattaiBoardPainter extends CustomPainter {
             piece.state == PieceState.inner) {
           piecesByCell.putIfAbsent(center, () => []).add(MapEntry(key, piece));
         } else {
-          final double radius = cellW * 0.35;
+          final double radius = cellW * 0.36;
           final Color marbleColor = _teamColor(player.teamId);
           final bool isSelected = validPieceKeys.contains(key);
 
@@ -550,22 +1086,27 @@ class DaayakattaiBoardPainter extends CustomPainter {
             final gateCenter = DaayakattaiBoardGeometry.cellCenter(
                 boardRect, gateCoord.x, gateCoord.y);
             final Paint gateTargetPaint = Paint()
-              ..color = const Color(0xFFFFD700).withOpacity(0.4 + 0.3 * pulse)
+              ..color = const Color(0xFFFFD700).withValues(alpha: 0.45 + 0.3 * pulse)
               ..style = PaintingStyle.stroke
               ..strokeWidth = 2.5
-              ..maskFilter = MaskFilter.blur(BlurStyle.normal, 3.0);
+              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3.0);
             canvas.drawCircle(
-                gateCenter, cellW * (0.35 + 0.15 * pulse), gateTargetPaint);
+                gateCenter, cellW * (0.35 + 0.14 * pulse), gateTargetPaint);
           }
 
           _drawMarble(canvas, center, radius, marbleColor, isSelected,
-              pulseValue: pulse);
+              pulseValue: pulse, hasVettu: player.hasVettu);
         }
       }
     }
 
-    // Draw stacked pieces with fractional offset separation
+    // Draw stacked pieces with fractional offset separation and Jodu badge
     piecesByCell.forEach((baseCenter, entries) {
+      final stackCountByTeam = <int, int>{};
+      for (final e in entries) {
+        final tid = e.value.owner.teamId;
+        stackCountByTeam[tid] = (stackCountByTeam[tid] ?? 0) + 1;
+      }
       for (int i = 0; i < entries.length; i++) {
         final key = entries[i].key;
         final piece = entries[i].value;
@@ -574,12 +1115,22 @@ class DaayakattaiBoardPainter extends CustomPainter {
         final Offset pieceCenter =
             baseCenter + Offset(stackOffset, stackOffset);
 
-        final double radius = cellW * 0.32;
+        final double radius = cellW * 0.33;
         final Color marbleColor = _teamColor(piece.owner.teamId);
         final bool isSelected = validPieceKeys.contains(key);
+        final int sameTeamStack = stackCountByTeam[piece.owner.teamId] ?? 1;
+        final bool isTopOfPair = sameTeamStack >= 2 && i == entries.length - 1;
 
-        _drawMarble(canvas, pieceCenter, radius, marbleColor, isSelected,
-            pulseValue: pulse);
+        _drawMarble(
+          canvas,
+          pieceCenter,
+          radius,
+          marbleColor,
+          isSelected,
+          pulseValue: pulse,
+          hasVettu: piece.owner.hasVettu,
+          stackBadge: isTopOfPair ? sameTeamStack : 0,
+        );
       }
     });
   }
@@ -592,95 +1143,178 @@ class DaayakattaiBoardPainter extends CustomPainter {
     bool selected, {
     double pulseValue = 0.0,
     bool skipDefaultShadow = false,
+    bool hasVettu = false,
+    int stackBadge = 0,
   }) {
-    // Elegant radiant gold halo for movable pieces
+    // Radiant gold halo for legal movable coins
     if (selected) {
       final Paint auraPaint = Paint()
         ..shader = RadialGradient(
           colors: [
-            const Color(0xFFFFD700).withValues(alpha: 0.5 + 0.3 * pulseValue),
-            const Color(0xFFFFE082).withValues(alpha: 0.15 * pulseValue),
+            const Color(0xFFFFD700).withValues(alpha: 0.55 + 0.3 * pulseValue),
+            const Color(0xFFFFE082).withValues(alpha: 0.18 * pulseValue),
             Colors.transparent,
           ],
-          stops: const [0.0, 0.7, 1.0],
-        ).createShader(Rect.fromCircle(center: center, radius: r * 1.8));
-      canvas.drawCircle(center, r * 1.8, auraPaint);
+          stops: const [0.0, 0.68, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: r * 1.9));
+      canvas.drawCircle(center, r * 1.9, auraPaint);
 
       final Paint ringPaint = Paint()
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 2.4
+        ..strokeWidth = 2.6
         ..color = Color.lerp(
             const Color(0xFFFFD700), const Color(0xFFFFF9C4), pulseValue)!;
-      canvas.drawCircle(center, r * (1.25 + 0.15 * pulseValue), ringPaint);
+      canvas.drawCircle(center, r * (1.24 + 0.14 * pulseValue), ringPaint);
     }
 
-    // Contact drop shadow (skipped if piece is airborne with detached shadow)
+    // Grounded elliptical contact shadow (shifted for isometric light)
     if (!skipDefaultShadow) {
-      final Paint shadowPaint = Paint()
-        ..color = Colors.black.withValues(alpha: 0.35)
-        ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.2);
-      canvas.drawCircle(center + Offset(r * 0.1, r * 0.15), r, shadowPaint);
+      canvas.drawOval(
+        Rect.fromCenter(
+          center: center + Offset(r * 0.08, r * 0.28),
+          width: r * 2.02,
+          height: r * 1.58,
+        ),
+        Paint()
+          ..color = Colors.black.withValues(alpha: 0.46)
+          ..maskFilter = MaskFilter.blur(BlurStyle.normal, r * 0.24),
+      );
     }
 
-    // 3D polished gemstone marble with rich radial gradient
-    final Paint marblePaint = Paint()
-      ..shader = RadialGradient(
-        center: const Alignment(-0.35, -0.35),
-        radius: 1.05,
-        colors: [
-          Color.lerp(marbleColor, Colors.white, 0.3)!,
-          marbleColor,
-          Color.lerp(marbleColor, Colors.black, 0.45)!,
-        ],
-        stops: const [0.0, 0.55, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: r));
-    canvas.drawCircle(center, r, marblePaint);
+    // Raised cylindrical dark-bronze pedestal base (3D physical thickness)
+    canvas.drawCircle(
+      center + Offset(0, r * 0.15),
+      r * 0.98,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.centerLeft,
+          end: Alignment.centerRight,
+          colors: [Color(0xFF5E4112), Color(0xFFB88A38), Color(0xFF52370E)],
+          stops: [0.0, 0.48, 1.0],
+        ).createShader(
+            Rect.fromCircle(center: center + Offset(0, r * 0.15), radius: r * 0.98)),
+    );
 
-    // Inner rim glow for glass/lacquer translucency
-    final Paint rimPaint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = r * 0.1
-      ..shader = RadialGradient(
-        colors: [Colors.transparent, Colors.white.withValues(alpha: 0.35)],
-        stops: const [0.75, 1.0],
-      ).createShader(Rect.fromCircle(center: center, radius: r));
-    canvas.drawCircle(center, r * 0.94, rimPaint);
+    // Burnished 22k gold upper bezel ring
+    canvas.drawCircle(
+      center,
+      r * 0.96,
+      Paint()
+        ..shader = const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFFF0B8), Color(0xFFD6AE5A), Color(0xFF936A1F)],
+        ).createShader(Rect.fromCircle(center: center, radius: r * 0.96)),
+    );
+
+    // Jewel-toned enameled center dome
+    final innerR = r * 0.78;
+    canvas.drawCircle(
+      center,
+      innerR,
+      Paint()
+        ..shader = RadialGradient(
+          center: const Alignment(-0.34, -0.36),
+          radius: 1.08,
+          colors: [
+            Color.lerp(marbleColor, Colors.white, 0.42)!,
+            marbleColor,
+            Color.lerp(marbleColor, Colors.black, 0.50)!,
+          ],
+          stops: const [0.0, 0.50, 1.0],
+        ).createShader(Rect.fromCircle(center: center, radius: innerR)),
+    );
+
+    // Delicate inner gold filament ring
+    canvas.drawCircle(
+      center,
+      innerR * 0.9,
+      Paint()
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = math.max(0.7, r * 0.06)
+        ..color = const Color(0xFFFFE7A3).withValues(alpha: 0.42),
+    );
 
     // Primary specular highlight (top-left)
-    final Paint highlightPaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.9)
-      ..style = PaintingStyle.fill;
     canvas.drawOval(
       Rect.fromCenter(
-        center: center - Offset(r * 0.32, r * 0.32),
-        width: r * 0.5,
-        height: r * 0.3,
+        center: center - Offset(innerR * 0.32, innerR * 0.32),
+        width: innerR * 0.52,
+        height: innerR * 0.30,
       ),
-      highlightPaint,
+      Paint()..color = Colors.white.withValues(alpha: 0.85),
     );
 
-    // Secondary subtle bounce light (bottom-right)
-    final Paint bouncePaint = Paint()
-      ..color = Colors.white.withValues(alpha: 0.22)
-      ..style = PaintingStyle.fill;
-    canvas.drawOval(
-      Rect.fromCenter(
-        center: center + Offset(r * 0.25, r * 0.25),
-        width: r * 0.35,
-        height: r * 0.18,
-      ),
-      bouncePaint,
-    );
+    // Vettu unlocked emblem: crisp golden 4-point star
+    if (hasVettu) {
+      final sr = innerR * 0.42;
+      final star = Path()
+        ..moveTo(center.dx, center.dy - sr)
+        ..lineTo(center.dx + sr * 0.34, center.dy - sr * 0.34)
+        ..lineTo(center.dx + sr, center.dy)
+        ..lineTo(center.dx + sr * 0.34, center.dy + sr * 0.34)
+        ..lineTo(center.dx, center.dy + sr)
+        ..lineTo(center.dx - sr * 0.34, center.dy + sr * 0.34)
+        ..lineTo(center.dx - sr, center.dy)
+        ..lineTo(center.dx - sr * 0.34, center.dy - sr * 0.34)
+        ..close();
+      canvas.drawPath(star, Paint()..color = const Color(0xFFFFE68B));
+    }
+
+    // Jodu stacked-pair count pill
+    if (stackBadge >= 2) {
+      final badgeCenter = center + Offset(r * 0.62, -r * 0.62);
+      final badgeR = math.max(5.5, r * 0.46);
+      canvas.drawCircle(
+        badgeCenter,
+        badgeR,
+        Paint()..color = const Color(0xFF102A22),
+      );
+      canvas.drawCircle(
+        badgeCenter,
+        badgeR,
+        Paint()
+          ..color = const Color(0xFFFFDE8A)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.0,
+      );
+      final tp = TextPainter(
+        text: TextSpan(
+          text: '$stackBadge',
+          style: TextStyle(
+            fontFamily: badgeFontFamily,
+            color: const Color(0xFFFFE599),
+            fontSize: badgeR * 1.35,
+            fontWeight: FontWeight.w800,
+            height: 1,
+          ),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      tp.paint(canvas, badgeCenter - Offset(tp.width / 2, tp.height / 2));
+    }
   }
 
   @override
   bool shouldRepaint(covariant DaayakattaiBoardPainter oldDelegate) {
-    return pulse != oldDelegate.pulse ||
+    return activePlayerIndex != oldDelegate.activePlayerIndex ||
+        activeArm != oldDelegate.activeArm ||
+        pieceSnapshot != oldDelegate.pieceSnapshot ||
+        !setEquals(validPieceKeys, oldDelegate.validPieceKeys) ||
+        pulse != oldDelegate.pulse ||
         moveProgress != oldDelegate.moveProgress ||
         movingPieceKey != oldDelegate.movingPieceKey ||
         moveWaypoints != oldDelegate.moveWaypoints ||
-        validPieceKeys.length != oldDelegate.validPieceKeys.length ||
-        destinationHighlight != oldDelegate.destinationHighlight;
+        destinationHighlight != oldDelegate.destinationHighlight ||
+        cachedBoardPicture != oldDelegate.cachedBoardPicture ||
+        lastMoveFrom != oldDelegate.lastMoveFrom ||
+        lastMoveTo != oldDelegate.lastMoveTo ||
+        !setEquals(legalDestinations, oldDelegate.legalDestinations) ||
+        !setEquals(captureDestinations, oldDelegate.captureDestinations) ||
+        impactCoord != oldDelegate.impactCoord ||
+        impactIsCapture != oldDelegate.impactIsCapture ||
+        impactProgress != oldDelegate.impactProgress ||
+        badgeFontFamily != oldDelegate.badgeFontFamily;
   }
 }
 
@@ -715,6 +1349,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
   late final CurvedAnimation _moveAnimation;
   late final AnimationController _turnGlowController;
   late final AnimationController _victoryController;
+  late final AnimationController _impactController;
 
   late DaayakattaiGame _game;
   final Stopwatch _matchClock = Stopwatch()..start();
@@ -743,6 +1378,44 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
   bool _npcActing = false;
   int? _pendingRollValue;
   Timer? _npcWatchdog;
+  String? _toastText;
+  Color? _toastAccent;
+  Timer? _toastTimer;
+  ui.Picture? _staticBoardPicture;
+  Size? _staticBoardSize;
+  BoardCoordinate? _lastMoveFrom;
+  BoardCoordinate? _lastMoveTo;
+  Set<BoardCoordinate> _legalDestinations = const {};
+  Set<BoardCoordinate> _captureDestinations = const {};
+  BoardCoordinate? _impactCoord;
+  bool _impactIsCapture = false;
+
+  ui.Picture _ensureStaticBoardPicture(Size size) {
+    if (_staticBoardPicture != null && _staticBoardSize == size) {
+      return _staticBoardPicture!;
+    }
+    _staticBoardPicture?.dispose();
+    final recorder = ui.PictureRecorder();
+    final canvas = Canvas(recorder);
+    DaayakattaiBoardPainter.drawStaticBoard(
+        canvas, size, widget.coinsPerPlayer);
+    _staticBoardPicture = recorder.endRecording();
+    _staticBoardSize = size;
+    return _staticBoardPicture!;
+  }
+
+  void _showToast(String message,
+      {Color? accent, Duration duration = const Duration(milliseconds: 1600)}) {
+    _toastTimer?.cancel();
+    if (!mounted) return;
+    setState(() {
+      _toastText = message;
+      _toastAccent = accent;
+    });
+    _toastTimer = Timer(duration, () {
+      if (mounted) setState(() => _toastText = null);
+    });
+  }
 
   @override
   void initState() {
@@ -776,6 +1449,11 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     _victoryController = AnimationController(
       vsync: this,
       duration: const Duration(milliseconds: 800),
+    );
+
+    _impactController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 340),
     );
 
     _moveController.addStatusListener(_handleMoveStatus);
@@ -849,7 +1527,10 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
 
   void _resetGame(GameMode mode) {
     _unusableRollTimer?.cancel();
+    _toastTimer?.cancel();
     setState(() {
+      _toastText = null;
+      _toastAccent = null;
       _currentMode = mode;
       _matchClock..reset()..start();
       _rollCounts.clear();
@@ -872,6 +1553,14 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
       _showVictoryOverlay = false;
       _showHelpOverlay = false;
       _destinationHighlight = null;
+      _lastMoveFrom = null;
+      _lastMoveTo = null;
+      _legalDestinations = const {};
+      _captureDestinations = const {};
+      _impactCoord = null;
+      _impactIsCapture = false;
+      _impactController.stop();
+      _impactController.value = 0;
       _npcActing = false;
       _pulseController.stop();
       _pulseController.value = 0;
@@ -923,274 +1612,436 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     final landscape = constraints.maxWidth >= 960 ||
         (constraints.maxWidth >= 680 &&
             constraints.maxHeight < constraints.maxWidth);
-    final boardSize = math.min(
-        820.0,
-        math.min(constraints.maxWidth - 24,
-            math.max(220.0, constraints.maxHeight - 300)));
+    final hasBank = _game.pendingRolls.isNotEmpty;
+    final reservedHeight = hasBank ? 196.0 : 148.0;
+    final portraitBoardSize = math
+        .min(
+          880.0,
+          math.min(
+            constraints.maxWidth - 12,
+            math.max(220.0, constraints.maxHeight - reservedHeight),
+          ),
+        )
+        .clamp(220.0, 880.0);
+    final boardDimension = landscape
+        ? math
+            .min(constraints.maxHeight - 68, constraints.maxWidth - 236)
+            .clamp(180.0, 880.0)
+        : portraitBoardSize;
     final board = Center(
         child: SizedBox.square(
-      dimension: landscape
-          ? math
-              .min(constraints.maxHeight - 112, constraints.maxWidth - 304)
-              .clamp(180.0, 820.0)
-          : boardSize,
+      dimension: boardDimension,
       child: _buildBoardCanvas(),
     ));
+    final liveAction = _currentLiveActionLabel();
     return DecoratedBox(
       decoration: const BoxDecoration(
-          gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF193B31), Color(0xFF0C211C)])),
+          gradient: RadialGradient(
+              center: Alignment(0, -0.2),
+              radius: 1.15,
+              colors: [Color(0xFF193D32), Color(0xFF0B1F1A)])),
       child: SafeArea(
-          child: Column(children: [
-        _buildTableToolbar(),
-        Expanded(
-            child: landscape
-                ? Row(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                        Expanded(
-                            child: Padding(
-                                padding: const EdgeInsets.all(16),
-                                child: board)),
-                        SizedBox(
-                            width: 272,
-                            child: SingleChildScrollView(
-                              padding: const EdgeInsets.fromLTRB(8, 16, 24, 24),
+          child: Semantics(
+        liveRegion: true,
+        label: '${_playerDisplayName(_game.currentPlayer.id)}. $liveAction',
+        child: Column(children: [
+          _buildTableToolbar(),
+          Expanded(
+              child: landscape
+                  ? Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                          Expanded(
+                              child: Padding(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(12, 4, 8, 8),
+                                  child: board)),
+                          SizedBox(
+                              width: 212,
+                              child: Center(
+                                child: SingleChildScrollView(
+                                  padding:
+                                      const EdgeInsets.fromLTRB(4, 8, 14, 14),
+                                  child: Column(
+                                      mainAxisSize: MainAxisSize.min,
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.stretch,
+                                      children: [
+                                        _buildTableDice(sidePanel: true),
+                                        if (hasBank) ...[
+                                          const SizedBox(height: 10),
+                                          _buildAvailableMoves(),
+                                        ],
+                                      ]),
+                                ),
+                              )),
+                        ])
+                  : LayoutBuilder(builder: (context, bodyConstraints) {
+                      final content = Column(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Expanded(
+                              child: Center(
+                                child: Padding(
+                                  padding:
+                                      const EdgeInsets.symmetric(horizontal: 6),
+                                  child: board,
+                                ),
+                              ),
+                            ),
+                            Padding(
+                              padding: const EdgeInsets.fromLTRB(10, 6, 10, 10),
                               child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.stretch,
-                                  children: [
-                                    _buildNextAction(),
-                                    const SizedBox(height: 16),
-                                    _buildTableDice(),
-                                    if (_game.pendingRolls.isNotEmpty) ...[
-                                      const SizedBox(height: 16),
-                                      _buildAvailableMoves(),
-                                    ],
-                                  ]),
-                            )),
-                      ])
-                : SingleChildScrollView(
-                    padding: const EdgeInsets.fromLTRB(16, 12, 16, 24),
-                    child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          _buildNextAction(),
-                          const SizedBox(height: 16),
-                          board,
-                          const SizedBox(height: 16),
-                          if (_game.pendingRolls.isNotEmpty) ...[
-                            _buildAvailableMoves(),
-                            const SizedBox(height: 12),
-                          ],
-                          _buildTableDice(compact: true),
-                          const SizedBox(height: 16),
-                        ]),
-                  )),
-      ])),
+                                mainAxisSize: MainAxisSize.min,
+                                crossAxisAlignment: CrossAxisAlignment.stretch,
+                                children: [
+                                  if (hasBank) ...[
+                                    _buildAvailableMoves(),
+                                    const SizedBox(height: 6),
+                                  ],
+                                  _buildTableDice(compact: true),
+                                ],
+                              ),
+                            ),
+                          ]);
+                      final minHeight =
+                          boardDimension + (hasBank ? 138.0 : 88.0);
+                      if (bodyConstraints.maxHeight < minHeight) {
+                        return SingleChildScrollView(
+                          child: SizedBox(
+                            height: minHeight,
+                            child: content,
+                          ),
+                        );
+                      }
+                      return content;
+                    })),
+        ]),
+      )),
     );
   }
 
-  Widget _buildTableToolbar() => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8),
-        decoration: const BoxDecoration(
-            border: Border(bottom: BorderSide(color: Color(0xFF345247)))),
-        child: Row(children: [
-          IconButton(
+  String _currentLiveActionLabel() {
+    if (_game.isGameOver) return 'ஆட்டம் முடிந்தது / Game complete';
+    if (_isCurrentPlayerNpc()) {
+      return 'கணினி விளையாடுகிறது / Computer is playing';
+    }
+    if (_isDiceRolling) return 'தாயம் உருள்கிறது / Rolling the sticks…';
+    if (_moveController.isAnimating) {
+      return 'காய் நகர்கிறது / Moving your piece…';
+    }
+    if (_game.needsRoll) {
+      return _game.extraRollGranted
+          ? 'வெட்டு! மீண்டும் எறியுங்கள் / Opponent cut! Roll again'
+          : 'தாயம் எறியுங்கள் / Roll the sticks';
+    }
+    if (_passingTurn) {
+      return 'நகர்த்த முடியாது. அடுத்த வீரரின் முறை. / No legal move. Next player shortly.';
+    }
+    return 'ஒளிரும் காயைத் தொடுங்கள் / Tap a highlighted piece';
+  }
+
+  Widget _buildTableToolbar() => SizedBox(
+        height: 48,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          child: Row(children: [
+            _toolbarIconPill(
               tooltip: 'வெளியேறு / Leave game',
-              constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+              icon: Icons.arrow_back_rounded,
               onPressed: () => _confirmExit(context),
-              icon: const Icon(Icons.arrow_back_rounded, color: _goldInlay)),
-          const Expanded(
-              child: Text('தாயக்கட்டை',
-                  style: TextStyle(fontSize: 22, color: Color(0xFFF5EEDD)),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis)),
-          IconButton(
+            ),
+            const Spacer(),
+            _toolbarIconPill(
               tooltip: 'விதிகள் / How to play',
-              constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+              icon: Icons.help_outline_rounded,
               onPressed: () => setState(() => _showHelpOverlay = true),
-              icon: const Icon(Icons.help_outline_rounded, color: _goldInlay)),
-          PopupMenuButton<String>(
-            tooltip: 'மேலும் / More options',
-            constraints: const BoxConstraints(minWidth: 220),
-            icon: const SizedBox(
-                width: 40,
-                height: 40,
-                child: Icon(Icons.more_horiz, color: _goldInlay)),
-            onSelected: (value) async {
-              if (value == 'scenario' && kDebugMode) {
-                _showScenarioTester();
-              } else if (value == 'language') {
-                final next = _selectedLanguage == Language.tamil
-                    ? Language.english
-                    : Language.tamil;
-                await DaayakattaiAudioService.setLanguage(next);
-                await DaayakattaiStorageService.saveLanguage(
-                    next == Language.tamil ? 'tamil' : 'english');
-                if (mounted) setState(() => _selectedLanguage = next);
-              } else if (value == 'restart') {
-                final restart = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                          title: const Text('புதிய ஆட்டம் / New game?'),
-                          content: const Text(
-                              'This will end the current game and return all pieces home.'),
-                          actions: [
-                            TextButton(
-                                onPressed: () => Navigator.pop(ctx, false),
-                                child: const Text('தொடர் / Keep playing')),
-                            FilledButton(
-                                onPressed: () => Navigator.pop(ctx, true),
-                                child: const Text('புதிய ஆட்டம் / Restart')),
-                          ],
-                        ));
-                if (restart == true && mounted) _resetGame(_currentMode);
-              }
-            },
-            itemBuilder: (_) => [
-              if (kDebugMode)
-                const PopupMenuItem(
-                    value: 'scenario',
-                    height: 64,
-                    child: Text('Scenario tester (debug)')),
-              PopupMenuItem(
-                  value: 'language',
-                  height: 64,
-                  child: Text(
-                      _selectedLanguage == Language.tamil
-                          ? 'Voice: English'
-                          : 'குரல்: தமிழ்',
-                      style: const TextStyle(fontSize: 18))),
-              const PopupMenuItem(
-                  value: 'restart',
-                  height: 64,
-                  child: Text('புதிய ஆட்டம் / Restart',
-                      style: TextStyle(fontSize: 18))),
-            ],
-          ),
-        ]),
+            ),
+            const SizedBox(width: 6),
+            Container(
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(
+                color: const Color(0xFF17382E).withValues(alpha: 0.72),
+                shape: BoxShape.circle,
+                border: Border.all(
+                  color: _goldInlay.withValues(alpha: 0.3),
+                  width: 1,
+                ),
+              ),
+              child: PopupMenuButton<String>(
+                tooltip: 'மேலும் / More options',
+                padding: EdgeInsets.zero,
+                constraints: const BoxConstraints(minWidth: 220),
+                icon: const Icon(Icons.more_horiz, color: _goldInlay, size: 22),
+                onSelected: (value) async {
+                  if (value == 'scenario' && kDebugMode) {
+                    _showScenarioTester();
+                  } else if (value == 'language') {
+                    final next = _selectedLanguage == Language.tamil
+                        ? Language.english
+                        : Language.tamil;
+                    await DaayakattaiAudioService.setLanguage(next);
+                    await DaayakattaiStorageService.saveLanguage(
+                        next == Language.tamil ? 'tamil' : 'english');
+                    if (mounted) setState(() => _selectedLanguage = next);
+                  } else if (value == 'restart') {
+                    final restart = await showDialog<bool>(
+                        context: context,
+                        builder: (ctx) => AlertDialog(
+                              title: const Text('புதிய ஆட்டம் / New game?'),
+                              content: const Text(
+                                  'This will end the current game and return all pieces home.'),
+                              actions: [
+                                TextButton(
+                                    onPressed: () => Navigator.pop(ctx, false),
+                                    child: const Text('தொடர் / Keep playing')),
+                                FilledButton(
+                                    onPressed: () => Navigator.pop(ctx, true),
+                                    child: const Text('புதிய ஆட்டம் / Restart')),
+                              ],
+                            ));
+                    if (restart == true && mounted) _resetGame(_currentMode);
+                  }
+                },
+                itemBuilder: (_) => [
+                  if (kDebugMode)
+                    const PopupMenuItem(
+                        value: 'scenario',
+                        height: 64,
+                        child: Text('Scenario tester (debug)')),
+                  PopupMenuItem(
+                      value: 'language',
+                      height: 64,
+                      child: Text(
+                          _selectedLanguage == Language.tamil
+                              ? 'Voice: English'
+                              : 'குரல்: தமிழ்',
+                          style: const TextStyle(fontSize: 18))),
+                  const PopupMenuItem(
+                      value: 'restart',
+                      height: 64,
+                      child: Text('புதிய ஆட்டம் / Restart',
+                          style: TextStyle(fontSize: 18))),
+                ],
+              ),
+            ),
+          ]),
+        ),
       );
 
-  Widget _buildNextAction() {
-    final action = _game.isGameOver
-        ? 'ஆட்டம் முடிந்தது / Game complete'
-        : _isCurrentPlayerNpc()
-            ? 'கணினி விளையாடுகிறது / Computer is playing'
-            : _isDiceRolling
-                ? 'தாயம் உருள்கிறது / Rolling the sticks…'
-                : _moveController.isAnimating
-                    ? 'காய் நகர்கிறது / Moving your piece…'
-                    : _game.needsRoll
-                        ? _game.extraRollGranted
-                            ? 'வெட்டு! மீண்டும் எறியுங்கள் / Opponent cut! Roll again'
-                            : 'தாயம் எறியுங்கள் / Roll the sticks'
-                        : _passingTurn
-                            ? 'நகர்த்த முடியாது. அடுத்த வீரரின் முறை. / No legal move. Next player shortly.'
-                            : 'ஒளிரும் காயைத் தொடுங்கள் / Tap a highlighted piece';
-    final name = _playerDisplayName(_game.currentPlayer.id);
-    return Semantics(
-      liveRegion: true,
-      label: '$name. $action',
-      child: Container(
-        key: const ValueKey('current-turn-banner'),
-        padding: const EdgeInsets.all(12),
+  Widget _toolbarIconPill({
+    required String tooltip,
+    required IconData icon,
+    required VoidCallback onPressed,
+  }) =>
+      Container(
+        width: 44,
+        height: 44,
         decoration: BoxDecoration(
-            color: const Color(0xFF294A38),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: _goldInlay, width: 1.5)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text('▶ $name — உங்கள் முறை / YOUR TURN',
-              style: const TextStyle(
-                  fontSize: 18,
-                  height: 1.35,
-                  fontWeight: FontWeight.w800,
-                  color: Color(0xFFFFDC87))),
-          const SizedBox(height: 6),
-          Text(action,
-              style: const TextStyle(
-                  fontSize: 18, height: 1.4, color: Color(0xFFF5EEDD))),
-        ]),
+          color: const Color(0xFF17382E).withValues(alpha: 0.72),
+          shape: BoxShape.circle,
+          border: Border.all(
+            color: _goldInlay.withValues(alpha: 0.3),
+            width: 1,
+          ),
+        ),
+        child: IconButton(
+          tooltip: tooltip,
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
+          onPressed: onPressed,
+          icon: Icon(icon, color: _goldInlay, size: 22),
+        ),
+      );
+
+  Widget _buildFloatingToast() {
+    final activeText = _passingTurn
+        ? 'நகர்த்த முடியாது / No legal move'
+        : _toastText;
+    final accent = _passingTurn
+        ? const Color(0xFFD8BB83)
+        : (_toastAccent ?? _goldInlay);
+    return IgnorePointer(
+      child: AnimatedSwitcher(
+        duration: const Duration(milliseconds: 220),
+        switchInCurve: Curves.easeOutCubic,
+        switchOutCurve: Curves.easeIn,
+        child: activeText == null
+            ? const SizedBox.shrink()
+            : Container(
+                key: ValueKey('toast-$activeText'),
+                margin: const EdgeInsets.symmetric(horizontal: 14),
+                padding:
+                    const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                decoration: BoxDecoration(
+                  color: const Color(0xFF0E261F).withValues(alpha: 0.92),
+                  borderRadius: BorderRadius.circular(999),
+                  border: Border.all(color: accent, width: 1.6),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.45),
+                      blurRadius: 12,
+                      offset: const Offset(0, 4),
+                    ),
+                  ],
+                ),
+                child: Text(
+                  activeText,
+                  textAlign: TextAlign.center,
+                  style: const TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                    color: Color(0xFFF7EBD3),
+                  ),
+                ),
+              ),
       ),
     );
   }
 
-  Widget _buildTableDice({bool compact = false}) {
+  Widget _buildTableDice({bool compact = false, bool sidePanel = false}) {
     final canRoll = _game.needsRoll &&
         !_isDiceRolling &&
         !_moveController.isAnimating &&
         !_isCurrentPlayerNpc() &&
         !_game.isGameOver;
-    return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-          color: const Color(0xFF17382E),
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFF365449))),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        if (compact)
-          Row(children: [
-            Expanded(
-                child: SizedBox(
-                    height: 80,
-                    child: DiceAnimationWidget(
-                      width: double.infinity,
-                      height: 80,
-                      rollValue: _lastRollValue,
-                      die1: _die1,
-                      die2: _die2,
-                      isRolling: _isDiceRolling,
-                      canRoll: canRoll,
-                      showPrompt: false,
-                      onTap: _rollDice,
-                      onAnimationComplete: _handleDiceAnimationComplete,
-                    ))),
-            const SizedBox(width: 12),
-            SizedBox(width: 80, child: _buildRollResult(compact: true)),
-          ])
-        else ...[
-          SizedBox(
-              height: 88,
-              child: DiceAnimationWidget(
-                width: double.infinity,
-                height: 88,
-                rollValue: _lastRollValue,
-                die1: _die1,
-                die2: _die2,
-                isRolling: _isDiceRolling,
-                canRoll: canRoll,
-                showPrompt: false,
-                onTap: _rollDice,
-                onAnimationComplete: _handleDiceAnimationComplete,
-              )),
-          const SizedBox(height: 12),
-          _buildRollResult(),
-          const SizedBox(height: 16),
-        ],
-        const SizedBox(height: 12),
-        FilledButton.icon(
-          key: const ValueKey('roll-button'),
-          style: FilledButton.styleFrom(
-              minimumSize: const Size(64, 64),
-              backgroundColor: _goldInlay,
-              foregroundColor: const Color(0xFF102A23),
-              disabledBackgroundColor: const Color(0xFF304A3E),
-              disabledForegroundColor: const Color(0xFFB8C7BE),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-              shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16))),
-          onPressed: canRoll ? _rollDice : null,
-          icon: const Icon(Icons.casino_outlined),
-          label: Text(
-              _isDiceRolling
-                  ? 'உருள்கிறது / Rolling…'
-                  : 'தாயம் எறி / Roll sticks',
-              style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
-              textAlign: TextAlign.center),
+    final activeColor = _teamColor(_game.currentPlayer.teamId);
+
+    final rollButton = Semantics(
+      label: 'தாயம் எறி / Roll sticks',
+      child: FilledButton(
+        key: const ValueKey('roll-button'),
+        style: FilledButton.styleFrom(
+          minimumSize: Size(compact ? 68 : 64, compact ? 60 : 54),
+          backgroundColor: canRoll ? _goldInlay : const Color(0xFF2B463C),
+          foregroundColor: const Color(0xFF102A23),
+          disabledBackgroundColor: const Color(0xFF2B463C),
+          disabledForegroundColor: const Color(0xFFAAB9B0),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(14)),
         ),
-      ]),
+        onPressed: canRoll ? _rollDice : null,
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: compact
+              ? Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _isDiceRolling
+                          ? Icons.autorenew_rounded
+                          : Icons.casino_outlined,
+                      size: 18,
+                    ),
+                    Text(
+                      _isDiceRolling ? '…' : 'Roll',
+                      style: const TextStyle(
+                          fontSize: 13, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                )
+              : Row(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      _isDiceRolling
+                          ? Icons.autorenew_rounded
+                          : Icons.casino_outlined,
+                      size: 20,
+                    ),
+                    const SizedBox(width: 6),
+                    Text(
+                      _isDiceRolling ? '…' : 'எறி / Roll',
+                      style: const TextStyle(
+                          fontSize: 16, fontWeight: FontWeight.w800),
+                    ),
+                  ],
+                ),
+        ),
+      ),
+    );
+
+    return Container(
+      padding: EdgeInsets.all(compact ? 8 : 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFF132E25).withValues(alpha: 0.92),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: canRoll
+              ? activeColor.withValues(alpha: 0.85)
+              : const Color(0xFF345247),
+          width: canRoll ? 1.8 : 1.0,
+        ),
+        boxShadow: canRoll
+            ? [
+                BoxShadow(
+                  color: activeColor.withValues(alpha: 0.25),
+                  blurRadius: 12,
+                  spreadRadius: 1,
+                ),
+              ]
+            : null,
+      ),
+      child: compact
+          ? Row(children: [
+              Expanded(
+                child: SizedBox(
+                  height: 60,
+                  child: DiceAnimationWidget(
+                    width: double.infinity,
+                    height: 60,
+                    rollValue: _lastRollValue,
+                    die1: _die1,
+                    die2: _die2,
+                    isRolling: _isDiceRolling,
+                    canRoll: canRoll,
+                    accentColor: activeColor,
+                    showPrompt: false,
+                    onTap: _rollDice,
+                    onAnimationComplete: _handleDiceAnimationComplete,
+                  ),
+                ),
+              ),
+              const SizedBox(width: 8),
+              SizedBox(width: 52, height: 60, child: _buildRollResult(compact: true)),
+              const SizedBox(width: 8),
+              rollButton,
+            ])
+          : Column(
+              mainAxisSize: MainAxisSize.min,
+              crossAxisAlignment: CrossAxisAlignment.stretch,
+              children: [
+                SizedBox(
+                  height: sidePanel ? 68 : 74,
+                  child: DiceAnimationWidget(
+                    width: double.infinity,
+                    height: sidePanel ? 68 : 74,
+                    rollValue: _lastRollValue,
+                    die1: _die1,
+                    die2: _die2,
+                    isRolling: _isDiceRolling,
+                    canRoll: canRoll,
+                    accentColor: activeColor,
+                    showPrompt: false,
+                    onTap: _rollDice,
+                    onAnimationComplete: _handleDiceAnimationComplete,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                Row(children: [
+                  SizedBox(
+                    width: 54,
+                    height: 54,
+                    child: _buildRollResult(compact: true),
+                  ),
+                  const SizedBox(width: 8),
+                  Expanded(child: rollButton),
+                ]),
+              ],
+            ),
     );
   }
 
@@ -1198,147 +2049,169 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     final rolling = _isDiceRolling;
     final hasResult = _lastRollValue > 0 && !rolling;
     final bonus = hasResult && [1, 5, 6, 12].contains(_lastRollValue);
-    final label = rolling
-        ? 'தாயம் உருள்கிறது / Rolling the sticks'
-        : !hasResult
-            ? 'தாயம் எறியுங்கள் / Roll to begin'
-            : bonus && _game.needsRoll && _game.pendingRolls.isNotEmpty
-                ? 'மீண்டும் எறியுங்கள் / Roll again'
-                : 'கடைசி தாயம் / Last roll';
     return Semantics(
-        liveRegion: true,
-        child: Container(
-          key: const ValueKey('roll-result'),
-          padding: EdgeInsets.all(compact ? 8 : 12),
-          decoration: BoxDecoration(
-              color: const Color(0xFF24483B),
-              borderRadius: BorderRadius.circular(16)),
-          child: compact
-              ? Text(
-                  rolling
-                      ? '…'
-                      : hasResult
-                          ? '$_lastRollValue'
-                          : '—',
-                  key: const ValueKey('roll-value'),
-                  textAlign: TextAlign.center,
-                  style: const TextStyle(
-                      fontSize: 36,
-                      fontWeight: FontWeight.w700,
-                      color: Color(0xFFD8BB83)))
-              : Row(children: [
-                  SizedBox(
-                      width: 64,
-                      child: Text(
-                          rolling
-                              ? '…'
-                              : hasResult
-                                  ? '$_lastRollValue'
-                                  : '—',
-                          key: const ValueKey('roll-value'),
-                          textAlign: TextAlign.center,
-                          style: const TextStyle(
-                              fontSize: 36,
-                              fontWeight: FontWeight.w700,
-                              color: Color(0xFFD8BB83)))),
-                  const SizedBox(width: 12),
-                  Expanded(
-                      child: Text(label,
-                          style: const TextStyle(
-                              fontSize: 18,
-                              height: 1.4,
-                              color: Color(0xFFF5EEDD)))),
-                ]),
-        ));
+      liveRegion: true,
+      label: hasResult
+          ? 'Last roll $_lastRollValue${bonus ? ', bonus roll' : ''}'
+          : 'No roll yet',
+      child: Container(
+        key: const ValueKey('roll-result'),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(
+          color: bonus ? const Color(0xFF33543E) : const Color(0xFF1F4034),
+          borderRadius: BorderRadius.circular(14),
+          border: Border.all(
+            color: bonus
+                ? const Color(0xFFFFDE8A)
+                : const Color(0xFF456657),
+            width: bonus ? 1.5 : 1.0,
+          ),
+        ),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 6),
+            child: Text(
+              rolling
+                  ? '…'
+                  : hasResult
+                      ? '$_lastRollValue'
+                      : '–',
+              key: const ValueKey('roll-value'),
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                fontSize: compact ? 28 : 34,
+                fontWeight: FontWeight.w800,
+                color: bonus
+                    ? const Color(0xFFFFE596)
+                    : const Color(0xFFD8BB83),
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
   }
 
-  Widget _buildAvailableMoves() => Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text('உங்கள் தாயங்கள் / Your rolls',
-              style: TextStyle(fontSize: 16, color: Color(0xFFB8C7BE))),
-          const SizedBox(height: 8),
-          Wrap(
-              spacing: 8,
-              runSpacing: 8,
-              children: _game.pendingRolls.map((roll) {
-                final enabled = !_game.needsRoll &&
-                    !_isDiceRolling &&
-                    !_moveController.isAnimating &&
-                    !_isCurrentPlayerNpc() &&
-                    _game
-                        .getLegalMoves(specificRollValue: roll.value)
-                        .isNotEmpty;
-                final selected = roll.value == _selectedRollValue;
-                return Semantics(
-                    selected: selected,
-                    child: OutlinedButton(
-                      style: OutlinedButton.styleFrom(
-                          minimumSize: const Size(64, 64),
-                          backgroundColor:
-                              selected ? _goldInlay : const Color(0xFF214238),
-                          foregroundColor: selected
-                              ? const Color(0xFF102A23)
-                              : const Color(0xFFF5EEDD),
-                          side: BorderSide(
-                              color: selected
-                                  ? _goldInlay
-                                  : const Color(0xFF52705B)),
-                          shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14))),
-                      onPressed: enabled
-                          ? () => setState(() {
-                                _selectedRollValue = roll.value;
-                                _updateHighlights();
-                              })
-                          : null,
-                      child: Text('${roll.value}',
-                          style: const TextStyle(
-                              fontSize: 22, fontWeight: FontWeight.bold)),
-                    ));
-              }).toList()),
-        ],
+  Widget _buildAvailableMoves() => Wrap(
+        alignment: WrapAlignment.center,
+        spacing: 8,
+        runSpacing: 6,
+        children: _game.pendingRolls.map((roll) {
+          final enabled = !_game.needsRoll &&
+              !_isDiceRolling &&
+              !_moveController.isAnimating &&
+              !_isCurrentPlayerNpc() &&
+              _game.getLegalMoves(specificRollValue: roll.value).isNotEmpty;
+          final selected = roll.value == _selectedRollValue;
+          return Semantics(
+              selected: selected,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(52, 48),
+                    padding:
+                        const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                    backgroundColor:
+                        selected ? _goldInlay : const Color(0xFF1C3C32),
+                    foregroundColor: selected
+                        ? const Color(0xFF102A23)
+                        : const Color(0xFFF5EEDD),
+                    side: BorderSide(
+                        color: selected
+                            ? const Color(0xFFFFE69A)
+                            : const Color(0xFF52705B),
+                        width: selected ? 1.8 : 1.0),
+                    shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(12))),
+                onPressed: enabled
+                    ? () => setState(() {
+                          _selectedRollValue = roll.value;
+                          _updateHighlights();
+                        })
+                    : null,
+                child: Text('${roll.value}',
+                    style: const TextStyle(
+                        fontSize: 20, fontWeight: FontWeight.w800)),
+              ));
+        }).toList(),
       );
 
   Widget _buildBoardCanvas() {
     return LayoutBuilder(builder: (context, constraints) {
-      final rect = DaayakattaiBoardGeometry.boardRect(
-          Size(constraints.maxWidth, constraints.maxHeight));
+      final canvasSize = Size(constraints.maxWidth, constraints.maxHeight);
+      final rect = DaayakattaiBoardGeometry.boardRect(canvasSize);
       final cell = rect.width / 15;
+      final cachedPicture = _ensureStaticBoardPicture(canvasSize);
       return Stack(children: [
         Positioned.fill(
             child: GestureDetector(
           onTapUp: _handleTapUp,
           excludeFromSemantics: true,
           child: AnimatedBuilder(
-            animation: Listenable.merge([_pulseController, _moveAnimation]),
-            builder: (context, _) => RepaintBoundary(
-              key: _boardKey,
-              child: CustomPaint(
-                  painter: DaayakattaiBoardPainter(
-                    game: _game,
-                    validPieceKeys: Set.unmodifiable(_validPieceKeys),
-                    pulse: _pulseController.value,
-                    movingPieceKey: _movingPieceKey,
-                    moveFromCell: _activeFromCell,
-                    moveWaypoints: _activeMoveWaypoints,
-                    moveProgress: _moveAnimation.value,
-                    destinationHighlight: _destinationHighlight,
-                  ),
-                  size: Size.infinite),
-            ),
+            animation: Listenable.merge(
+                [_pulseController, _moveAnimation, _impactController]),
+            builder: (context, _) {
+              Offset shakeOffset = Offset.zero;
+              if (_impactIsCapture && _impactController.isAnimating) {
+                final t = _impactController.value;
+                final decay = (1.0 - t) * (1.0 - t);
+                shakeOffset = Offset(
+                  math.sin(t * 28.0) * 5.0 * decay,
+                  math.sin(t * 37.0) * 3.2 * decay,
+                );
+              }
+              return Transform.translate(
+                offset: shakeOffset,
+                child: RepaintBoundary(
+                  key: _boardKey,
+                  child: CustomPaint(
+                      painter: DaayakattaiBoardPainter(
+                        game: _game,
+                        validPieceKeys: Set.unmodifiable(_validPieceKeys),
+                        pulse: _pulseController.value,
+                        movingPieceKey: _movingPieceKey,
+                        moveFromCell: _activeFromCell,
+                        moveWaypoints: _activeMoveWaypoints,
+                        moveProgress: _moveAnimation.value,
+                        destinationHighlight: _destinationHighlight,
+                        cachedBoardPicture: cachedPicture,
+                        cachedBoardSize: canvasSize,
+                        lastMoveFrom: _lastMoveFrom,
+                        lastMoveTo: _lastMoveTo,
+                        legalDestinations: _legalDestinations,
+                        captureDestinations: _captureDestinations,
+                        impactCoord: _impactCoord,
+                        impactIsCapture: _impactIsCapture,
+                        impactProgress: _impactController.isAnimating
+                            ? _impactController.value
+                            : 0.0,
+                        badgeFontFamily:
+                            DefaultTextStyle.of(context).style.fontFamily,
+                      ),
+                      size: Size.infinite),
+                ),
+              );
+            },
           ),
         )),
         ..._buildPieceActions(rect, cell),
         for (int arm = 0; arm < 4; arm++)
           if (_game.players.any((p) => p.armIndex % 4 == arm))
             Positioned(
-              left: rect.left + (arm == 0 || arm == 3 ? .25 : 10.25) * cell,
-              top: rect.top + (arm < 2 ? 4.35 : 9.15) * cell,
-              width: 4.5 * cell,
-              height: math.min(1.55 * cell, 52),
+              left: rect.left + (arm == 0 || arm == 3 ? .38 : 10.26) * cell,
+              top: arm < 2
+                  ? rect.top + 4.38 * cell
+                  : rect.top + 10.62 * cell - math.min(1.22 * cell, 44),
+              width: 4.36 * cell,
+              height: math.min(1.22 * cell, 44),
               child: _buildHomeName(arm, cell),
             ),
+        Positioned(
+          top: 8,
+          left: 0,
+          right: 0,
+          child: Center(child: _buildFloatingToast()),
+        ),
       ]);
     });
   }
@@ -1393,9 +2266,6 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     final names = members.map((p) => _playerDisplayName(p.id)).join(' • ');
     final displayName = _playerDisplayName(player.id).split('(').first.trim();
     final font = (cell * .58).clamp(14.0, 18.0);
-    final scaledFont = MediaQuery.textScalerOf(context).scale(font);
-    final lines =
-        (math.min(cell * 1.55, 52) / (scaledFont * 1.05)).floor().clamp(1, 2);
     return Semantics(
       container: true,
       label: '$names. ${active ? "Current turn." : ""} ${const [
@@ -1408,7 +2278,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
           child: Container(
         key: ValueKey('home-name-$arm'),
         alignment: Alignment.center,
-        padding: const EdgeInsets.symmetric(horizontal: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(
           color: active ? _goldInlay : const Color(0xFF17382E),
           boxShadow: active
@@ -1424,20 +2294,36 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
               color: active ? _goldInlay : _teamColor(player.teamId),
               width: active ? 3 : 1),
         ),
-        child: Text(
-            members.length > 1
-                ? '$displayName +${members.length - 1}'
-                : displayName,
-            textAlign: TextAlign.center,
-            maxLines: lines,
-            overflow: TextOverflow.ellipsis,
-            style: TextStyle(
-                fontSize: font,
-                height: 1.05,
-                fontWeight: active ? FontWeight.w800 : FontWeight.w600,
-                color: active
-                    ? const Color(0xFF102A23)
-                    : const Color(0xFFF5EEDD))),
+        child: FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (active) ...[
+                Icon(
+                  Icons.play_arrow_rounded,
+                  size: (font * 1.15).clamp(16.0, 22.0),
+                  color: const Color(0xFF102A23),
+                ),
+                const SizedBox(width: 2),
+              ],
+              Text(
+                members.length > 1
+                    ? '$displayName +${members.length - 1}'
+                    : displayName,
+                textAlign: TextAlign.center,
+                maxLines: 1,
+                style: TextStyle(
+                    fontSize: font,
+                    height: 1.05,
+                    fontWeight: active ? FontWeight.w800 : FontWeight.w600,
+                    color: active
+                        ? const Color(0xFF102A23)
+                        : const Color(0xFFF5EEDD))),
+            ],
+          ),
+        ),
       )),
     );
   }
@@ -1508,6 +2394,11 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     });
     if (_game.currentPlayerIndex != previousPlayer) {
       _audio.speakTurn(_playerDisplayName(_game.currentPlayer.id));
+      _showToast(
+        '▶ ${_playerDisplayName(_game.currentPlayer.id)}',
+        accent: _teamColor(_game.currentPlayer.teamId),
+        duration: const Duration(milliseconds: 1300),
+      );
     }
     _updateHighlights();
     _npcActing = false;
@@ -1522,6 +2413,14 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
 
     if (_game.currentRoll != null) {
       _audio.speakRoll(_lastRollValue);
+      if (_game.needsRoll && [1, 5, 6, 12].contains(_lastRollValue)) {
+        _audio.playBonusRollSound();
+        _showToast(
+          '$_lastRollValue! மீண்டும் எறி / Roll again',
+          accent: _teamColor(_game.currentPlayer.teamId),
+          duration: const Duration(milliseconds: 1300),
+        );
+      }
     }
 
     _npcActing = false;
@@ -1534,11 +2433,14 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
   void dispose() {
     _unusableRollTimer?.cancel();
     _npcWatchdog?.cancel();
+    _toastTimer?.cancel();
+    _staticBoardPicture?.dispose();
     _pulseController.dispose();
     _moveAnimation.dispose();
     _moveController.dispose();
     _turnGlowController.dispose();
     _victoryController.dispose();
+    _impactController.dispose();
     super.dispose();
   }
 
@@ -1875,11 +2777,29 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
           ((_pendingMove!.rollValue > 0)
               ? _pendingMove!.rollValue
               : _selectedRollValue);
-      final movingPlayer = _pendingMove!.playerId;
+      final move = _pendingMove!;
+      final movingPlayer = move.playerId;
+      final movingTeam = _game.players[movingPlayer].teamId;
+      final fromCell = _activeFromCell;
+      final lastWaypoint = _activeMoveWaypoints.isNotEmpty
+          ? _activeMoveWaypoints.last
+          : null;
+      final toCoord = (lastWaypoint != null && lastWaypoint.x >= 0)
+          ? lastWaypoint
+          : (move.kind == MoveKind.finish
+              ? _game.players[movingPlayer].endGateCoordinate
+              : null);
       final result =
-          _game.applyMove(_pendingMove!, consumedRollValue: rollToConsume);
+          _game.applyMove(move, consumedRollValue: rollToConsume);
       _cutCounts.update(movingPlayer, (count) => count + result.cutPieces.length,
           ifAbsent: () => result.cutPieces.length);
+      _lastMoveFrom = (fromCell != null && fromCell.x >= 0) ? fromCell : null;
+      _lastMoveTo = toCoord;
+      _impactCoord = toCoord;
+      _impactIsCapture = result.cutPieces.isNotEmpty;
+      if (_impactCoord != null) {
+        _impactController.forward(from: 0);
+      }
       _movingPieceKey = null;
       _activeFromCell = null;
       _activeMoveWaypoints = [];
@@ -1887,16 +2807,28 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
       _pendingRollValue = null;
       _destinationHighlight = null;
       _validPieceKeys.clear();
+      _legalDestinations = const {};
+      _captureDestinations = const {};
       _pulseController.stop();
       _pulseController.value = 0;
 
-      // Play tactile wooden marble tap sound on landing
-      _audio.playMarbleTapSound();
-
-      // Audio feedback after move
+      // Tiered SFX & tactile feedback (game-feel + audio-design)
       if (result.cutPieces.isNotEmpty) {
+        HapticFeedback.heavyImpact();
+        _audio.playCaptureSound();
         _audio.speakCut();
-      } else if (_game.isGameOver) {
+        _showToast(
+          'வெட்டு! மீண்டும் எறி / Cut! Roll again',
+          accent: _teamColor(movingTeam),
+        );
+      } else if (move.kind == MoveKind.finish) {
+        HapticFeedback.mediumImpact();
+        _audio.playPieceFinishSound();
+      } else {
+        _audio.playMarbleTapSound();
+      }
+      if (_game.isGameOver) {
+        _audio.playVictoryFanfare();
         _audio.speakVictory(_game.winningTeamId ?? 0);
       }
 
@@ -1906,6 +2838,11 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         if (result.turnEnded) {
           _selectedRollValue = null;
           _audio.speakTurn(_playerDisplayName(_game.currentPlayer.id));
+          _showToast(
+            '▶ ${_playerDisplayName(_game.currentPlayer.id)}',
+            accent: _teamColor(_game.currentPlayer.teamId),
+            duration: const Duration(milliseconds: 1300),
+          );
         } else {
           if (_game.hasPendingRolls) {
             _selectedRollValue = _game.pendingRolls.first.value;
@@ -1928,6 +2865,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
       return;
     if (!fromNpc && _isCurrentPlayerNpc()) return;
 
+    HapticFeedback.mediumImpact();
     // Play authentic South Indian metallic brass dice clatter immediately
     _audio.playDiceRollSound();
 
@@ -1955,6 +2893,8 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
     setState(() {
       if (_game.needsRoll || _isDiceRolling || _moveController.isAnimating) {
         _validPieceKeys.clear();
+        _legalDestinations = const {};
+        _captureDestinations = const {};
         _passingTurn = false;
         _pulseController.stop();
         _pulseController.value = 0;
@@ -1994,11 +2934,47 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
         _validPieceKeys = legalMoves
             .map((m) => '${_game.currentPlayerIndex}-${m.pieceId}')
             .toSet();
+        final nextLegalDest = <BoardCoordinate>{};
+        final nextCaptureDest = <BoardCoordinate>{};
+        final player = _game.currentPlayer;
+        for (final move in legalMoves) {
+          final piece = player.pieces[move.pieceId];
+          final rollVal = move.rollValue > 0
+              ? move.rollValue
+              : (_selectedRollValue ?? 1);
+          final path = _game.getMovePath(move, piece, rollVal);
+          if (path.isEmpty) continue;
+          final dest = path.last;
+          if (dest.x < 0 || dest.y < 0 || move.kind == MoveKind.finish) {
+            continue;
+          }
+          nextLegalDest.add(dest);
+          if (!Board.malaiCells.contains(dest)) {
+            final oppByTeam = <int, int>{};
+            for (final other in _game.players) {
+              if (other.teamId == player.teamId) continue;
+              for (final op in other.pieces) {
+                if ((op.state == PieceState.outer ||
+                        op.state == PieceState.inner) &&
+                    op.coordinate == dest) {
+                  oppByTeam[other.teamId] = (oppByTeam[other.teamId] ?? 0) + 1;
+                }
+              }
+            }
+            if (oppByTeam.values.any((count) => count == 1)) {
+              nextCaptureDest.add(dest);
+            }
+          }
+        }
+        _legalDestinations = nextLegalDest;
+        _captureDestinations = nextCaptureDest;
         if (!_pulseController.isAnimating) {
           _pulseController.repeat(reverse: true);
         }
       } else {
         _validPieceKeys.clear();
+        _legalDestinations = const {};
+        _captureDestinations = const {};
         _pulseController.stop();
         _pulseController.value = 0;
 
@@ -2137,6 +3113,7 @@ class _DaayakattaiBoardState extends State<DaayakattaiBoard>
   }
 
   void _executeMove(Move move, Piece piece) {
+    HapticFeedback.lightImpact();
     final rollUsed = move.rollValue > 0
         ? move.rollValue
         : (_selectedRollValue ??
